@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Kunlik hisobot {{ kun|date:"d.m.Y" }}{% endblock %}
+{% block content %}
+<div class="stack">
+{% include "partials/monitoring_tabs.html" %}
+<div class="spread">
+  <div><div class="eyebrow">Hokim uchun kunlik ma'lumot · {% if mahalla %}{{ mahalla }}{% else %}barcha mahallalar{% endif %}</div><h1>Kunlik hisobot — {{ kun|date:"d.m.Y" }}</h1>
+    <p class="sub" style="margin-top:6px;max-width:78ch">Mahalla raisi va yoshlar yetakchisi Prezident Virtual qabulxonasidagi mahalla kabineti orqali hokimga kunlik ma'lumot beradi. Bu sahifa o'sha ma'lumotni bir joyga yig'adi.</p></div>
+  <form method="get" class="row no-print hisobot-tool" style="gap:8px;flex-wrap:wrap">
+    {% if mahallalar %}<select name="mahalla" aria-label="Mahalla"><option value="">Barcha mahallalar</option>{% for x in mahallalar %}<option value="{{ x.pk }}" {% if mahalla and x.pk == mahalla.pk %}selected{% endif %}>{{ x.nomi }}</option>{% endfor %}</select>{% endif %}
+    <input type="date" name="sana" value="{{ kun|date:'Y-m-d' }}" max="{{ bugun|date:'Y-m-d' }}" aria-label="Sana">
+    <button class="btn">Ko'rsatish</button>
+    <a class="btn" href="?sana={{ kun|date:'Y-m-d' }}{% if mahalla and mahallalar %}&amp;mahalla={{ mahalla.pk }}{% endif %}&amp;format=csv">CSV (Excel)</a>
+    <button type="button" class="btn primary" onclick="window.print()">Chop etish / PDF</button>
+  </form>
+</div>
+
+<div class="hisobot-kpi">
+  <div class="k"><span class="sub">Bugun kelgan</span><b>{{ k.yangi }}</b></div>
+  <div class="k"><span class="sub">Bugun hal qilingan</span><b>{{ k.hal }}</b></div>
+  <div class="k"><span class="sub">Ochiq murojaatlar</span><b>{{ k.ochiq }}</b></div>
+  <div class="k {% if k.otgan %}alert{% endif %}"><span class="sub">Nazorat muddati o'tgan</span><b>{{ k.otgan }}</b></div>
+  <div class="k {% if k.hokimlik %}alert{% endif %}"><span class="sub">Hokimlik nazoratida</span><b>{{ k.hokimlik }}</b></div>
+  <div class="k"><span class="sub">Rais nazoratida</span><b>{{ k.rais }}</b></div>
+  <div class="k {% if k.qayta %}alert{% endif %}"><span class="sub">Fuqaro qayta ochgan</span><b>{{ k.qayta }}</b></div>
+  <div class="k"><span class="sub">Fuqaro tasdiqlagan (30 kun)</span><b>{% if k.tasdiq_foiz is not None %}{{ k.tasdiq_foiz }}%{% else %}—{% endif %}</b></div>
+  <div class="k {% if k.favqulodda %}alert{% endif %}"><span class="sub">Favqulodda</span><b>{{ k.favqulodda }}</b></div>
+  <div class="k"><span class="sub">Tashqi tashkilotlarda</span><b>{{ k.tashqi }}</b></div>
+  <div class="k {% if daftar.otgan %}alert{% endif %}"><span class="sub">Daftar takliflari{% if daftar.otgan %} (muddati o'tgan){% endif %}</span><b>{{ daftar.kutilmoqda }}{% if daftar.otgan %} / {{ daftar.otgan }}{% endif %}</b></div>
+</div>
+
+<div class="grid-2">
+  <div class="panel"><div class="panel-head"><h2>Haftaning asosiy muammolari</h2><span class="sub">{{ kun|date:"d.m" }} gacha 7 kun</span></div>
+    {% if top %}<ol class="dub-list">{% for t in top %}<li><span class="t">{{ t.nomi }}</span><b>{{ t.n }}</b></li>{% endfor %}</ol>{% else %}<p class="sub">Bu davrda murojaat kelmagan.</p>{% endif %}</div>
+  <div class="panel"><div class="panel-head"><h2>Favqulodda murojaatlar</h2></div>
+    {% if favqulodda %}<ul class="dub-list">{% for m in favqulodda %}<li><div><a class="t" href="{{ m.get_absolute_url }}">{{ m.raqam }}</a> {{ m.sarlavha }}<div class="sub">{{ m.get_kategoriya_display }}{% if not mahalla %} · {{ m.mahalla.nomi }}{% endif %} · {{ m.masul.fio|default:"mas'ul yo'q" }}</div></div>{% include "partials/ball.html" with b=m.ustuvorlik_bali d=m.ustuvorlik_daraja qisqa=1 %}</li>{% endfor %}</ul>{% else %}<p class="sub">Yo'q.</p>{% endif %}</div>
+</div>
+
+<div class="panel"><div class="panel-head"><h2>Nazorat muddati o'tgan murojaatlar</h2><span class="sub">{{ otganlar|length }} ta</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Raqam</th><th>Muammo</th><th>Masala</th>{% if not mahalla %}<th>Mahalla</th>{% endif %}<th>Muddat</th><th>Nazorat</th><th>Mas'ul</th></tr></thead>
+    <tbody>{% for m in otganlar %}<tr><td class="mono"><a href="{{ m.get_absolute_url }}">{{ m.raqam }}</a></td><td>{{ m.sarlavha }}</td><td>{{ m.get_kategoriya_display }}</td>{% if not mahalla %}<td>{{ m.mahalla.nomi }}</td>{% endif %}<td class="mono" style="color:var(--crit)">{{ m.nazorat_muddati|date:"d.m.Y" }}</td><td>{{ m.get_eskalatsiya_display }}</td><td class="sub">{{ m.masul.fio|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="empty">Muddati o'tgan murojaat yo'q.</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+
+<div class="panel"><div class="panel-head"><h2>Tashqi tashkilotlarga yuborilganlar</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Raqam</th><th>Muammo</th><th>Tashkilot</th><th>Tashqi raqam</th><th>Yuborilgan</th></tr></thead>
+    <tbody>{% for m in tashqi %}<tr><td class="mono"><a href="{{ m.get_absolute_url }}">{{ m.raqam }}</a></td><td>{{ m.sarlavha }}</td><td>{{ m.get_yuqori_organ_display }}</td><td class="mono">{{ m.tashqi_raqam|default:"—" }}</td><td>{{ m.yuqori_vaqt|date:"d.m.Y" }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="empty">Yo'q.</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+{% endblock %}

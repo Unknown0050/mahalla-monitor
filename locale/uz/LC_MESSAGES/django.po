@@ -1,0 +1,541 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uz\n"
+
+msgid "Access Attempt"
+msgstr "Kirish urinishi"
+
+msgid "Access lock out"
+msgstr "Kirish bloklandi"
+
+msgid "Action"
+msgstr "Amal"
+
+msgid "Add"
+msgstr "Qo'shish"
+
+msgid "Add new item"
+msgstr "Yangi qo'shish"
+
+msgid "Add row"
+msgstr "Qator qo'shish"
+
+msgid "All"
+msgstr "Hammasi"
+
+msgid "All applications"
+msgstr "Barcha bo'limlar"
+
+msgid "Apply Filters"
+msgstr "Filtrlarni qo'llash"
+
+msgid "Attempt Remaining"
+msgstr "Qolgan urinishlar"
+
+msgid "Attempt Time"
+msgstr "Urinish vaqti"
+
+msgid "Authentication and Authorization"
+msgstr "Kirish va huquqlar"
+
+msgid "Available shortcuts"
+msgstr "Tezkor tugmalar"
+
+msgid "Cancel"
+msgstr "Bekor qilish"
+
+msgid "Change"
+msgstr "O'zgartirish"
+
+msgid "Change History"
+msgstr "O'zgarishlar tarixi"
+
+msgid "Change password"
+msgstr "Parolni o'zgartirish"
+
+msgid "Changed by"
+msgstr "O'zgartirgan"
+
+msgid "Changelist shortcuts"
+msgstr "Ro'yxat tugmalari"
+
+msgid "Changes"
+msgstr "O'zgarishlar"
+
+msgid "Choose file to upload"
+msgstr "Faylni tanlang"
+
+msgid "Clean up expired attempts"
+msgstr "Eskirgan urinishlarni tozalash"
+
+msgid "Clear"
+msgstr "Tozalash"
+
+msgid "Clear all filters"
+msgstr "Barcha filtrlarni tozalash"
+
+msgid "Clear selection"
+msgstr "Tanlovni bekor qilish"
+
+msgid "Click here to select the objects across all pages"
+msgstr "Barcha sahifalardagi yozuvlarni tanlash"
+
+msgid "Close"
+msgstr "Yopish"
+
+msgid "Collapse"
+msgstr "Yig'ish"
+
+msgid "Command tool shortcuts"
+msgstr "Buyruqlar oynasi tugmalari"
+
+msgid "Create new record"
+msgstr "Yangi yozuv"
+
+msgid "Current file"
+msgstr "Joriy fayl"
+
+msgid "Dark"
+msgstr "Qorong'i"
+
+msgid "Date"
+msgstr "Sana"
+
+msgid "Date from"
+msgstr "Sanadan"
+
+msgid "Date to"
+msgstr "Sanagacha"
+
+msgid "Default"
+msgstr "Standart"
+
+msgid "Delete"
+msgstr "O'chirish"
+
+msgid "Delete selected %(verbose_name_plural)s"
+msgstr "Tanlanganlarni o'chirish"
+
+msgid "Django administration"
+msgstr "Mahalla Monitor"
+
+msgid "Edit"
+msgstr "Tahrirlash"
+
+msgid "Expires At"
+msgstr "Amal qilish muddati"
+
+msgid "Export"
+msgstr "Eksport"
+
+msgid "Failed Logins"
+msgstr "Xato kirishlar"
+
+msgid "False"
+msgstr "Yo'q"
+
+msgid "Field"
+msgstr "Maydon"
+
+msgid "Filters"
+msgstr "Filtrlar"
+
+msgid "Forgotten your password or username?"
+msgstr "Parol yoki loginni unutdingizmi?"
+
+msgid "Form Data"
+msgstr "Forma ma'lumotlari"
+
+msgid "From"
+msgstr "Dan"
+
+msgid "GET Data"
+msgstr "GET ma'lumotlari"
+
+msgid "General"
+msgstr "Asosiy"
+
+msgid "Global shortcuts"
+msgstr "Umumiy tugmalar"
+
+msgid "Go"
+msgstr "Bajarish"
+
+msgid "Go back"
+msgstr "Orqaga"
+
+msgid "Group"
+msgstr "Guruh"
+
+msgid "Group permissions"
+msgstr "Guruh huquqlari"
+
+msgid "Groups"
+msgstr "Guruhlar"
+
+msgid "HTTP Accept"
+msgstr "HTTP Accept"
+
+msgid "Hide counts"
+msgstr "Sonlarni yashirish"
+
+msgid "History"
+msgstr "Tarix"
+
+msgid "Home"
+msgstr "Bosh sahifa"
+
+msgid "IP Address"
+msgstr "IP manzil"
+
+msgid "Image preview"
+msgstr "Rasmni ko'rish"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Important dates"
+msgstr "Muhim sanalar"
+
+msgid "Light"
+msgstr "Yorug'"
+
+msgid "Locked Out"
+msgstr "Bloklangan"
+
+msgid "Log in"
+msgstr "Kirish"
+
+msgid "Log in again"
+msgstr "Qayta kirish"
+
+msgid "Log out"
+msgstr "Chiqish"
+
+msgid "Logout Time"
+msgstr "Chiqish vaqti"
+
+msgid "Manage group"
+msgstr "Guruhni boshqarish"
+
+msgid "Manage user"
+msgstr "Foydalanuvchini boshqarish"
+
+msgid "Meta Data"
+msgstr "Meta ma'lumotlar"
+
+msgid "Name"
+msgstr "Nomi"
+
+msgid "Navigate"
+msgstr "O'tish"
+
+msgid "New"
+msgstr "Yangi"
+
+msgid "New value"
+msgstr "Yangi qiymat"
+
+msgid "Next"
+msgstr "Keyingi"
+
+msgid "No"
+msgstr "Yo'q"
+
+msgid "No data"
+msgstr "Ma'lumot yo'q"
+
+msgid "No results found"
+msgstr "Hech narsa topilmadi"
+
+msgid "No, take me back"
+msgstr "Yo'q, orqaga"
+
+msgid "Not enough data."
+msgstr "Ma'lumot yetarli emas."
+
+msgid "Not set"
+msgstr "Belgilanmagan"
+
+msgid "Nothing matched your search"
+msgstr "Qidiruv bo'yicha hech narsa topilmadi"
+
+msgid "Object"
+msgstr "Yozuv"
+
+msgid "Objects"
+msgstr "Yozuvlar"
+
+msgid "Old value"
+msgstr "Eski qiymat"
+
+msgid "Open command tool"
+msgstr "Buyruqlar oynasini ochish"
+
+msgid "Open selection"
+msgstr "Tanlanganni ochish"
+
+msgid "Open selection in new tab"
+msgstr "Yangi oynada ochish"
+
+msgid "Open shortcuts list"
+msgstr "Tezkor tugmalar ro'yxati"
+
+msgid "POST Data"
+msgstr "POST ma'lumotlari"
+
+msgid "Password"
+msgstr "Parol"
+
+msgid "Path"
+msgstr "Yo'l"
+
+msgid "Permissions"
+msgstr "Huquqlar"
+
+msgid "Personal info"
+msgstr "Shaxsiy ma'lumotlar"
+
+msgid "Please correct the error below."
+msgstr "Quyidagi xatoni tuzating."
+
+msgid "Previous"
+msgstr "Oldingi"
+
+msgid "Recent actions"
+msgstr "So'nggi amallar"
+
+msgid "Recent searches"
+msgstr "So'nggi qidiruvlar"
+
+msgid "Record picture"
+msgstr "Rasm"
+
+msgid "Remove from sorting"
+msgstr "Saralashdan olib tashlash"
+
+msgid "Reset filters"
+msgstr "Filtrlarni tozalash"
+
+msgid "Reset to default"
+msgstr "Standartga qaytarish"
+
+msgid "Return to site"
+msgstr "Saytga qaytish"
+
+msgid "Run"
+msgstr "Bajarish"
+
+msgid "Run the selected action"
+msgstr "Tanlangan amalni bajarish"
+
+msgid "Save"
+msgstr "Saqlash"
+
+msgid "Save and add another"
+msgstr "Saqlash va yana qo'shish"
+
+msgid "Save and continue editing"
+msgstr "Saqlab, tahrirni davom ettirish"
+
+msgid "Save and view"
+msgstr "Saqlash va ko'rish"
+
+msgid "Save as new"
+msgstr "Yangi sifatida saqlash"
+
+msgid "Search"
+msgstr "Qidirish"
+
+msgid "Search apps and models..."
+msgstr "Bo'lim yoki yozuv qidirish…"
+
+msgid "Select"
+msgstr "Tanlash"
+
+msgid "Select action"
+msgstr "Amalni tanlang"
+
+msgid "Select action to run"
+msgstr "Bajariladigan amalni tanlang"
+
+msgid "Select all %(total_count)s %(module_name)s"
+msgstr "Barcha %(total_count)s ta yozuvni tanlash"
+
+msgid "Select record"
+msgstr "Yozuvni tanlang"
+
+msgid "Select value"
+msgstr "Qiymatni tanlang"
+
+msgid "Session key hash (sha256)"
+msgstr "Sessiya kaliti xeshi (sha256)"
+
+msgid "Show all"
+msgstr "Hammasini ko'rsatish"
+
+msgid "Show counts"
+msgstr "Sonlarni ko'rsatish"
+
+msgid "Site administration"
+msgstr "Boshqaruv paneli"
+
+msgid "Submit"
+msgstr "Yuborish"
+
+msgid "Summary"
+msgstr "Xulosa"
+
+msgid "System"
+msgstr "Tizim"
+
+msgid "The time when access attempt expires and is no longer valid."
+msgstr "Kirish urinishi eskiradigan va hisobga olinmaydigan vaqt."
+
+msgid "This item will be deleted."
+msgstr "Bu yozuv o'chiriladi."
+
+msgid "This object doesn’t have a change history. It probably wasn’t added via this admin site."
+msgstr "Bu yozuvning o'zgarishlar tarixi yo'q."
+
+msgid "This page yielded into no results."
+msgstr "Bu sahifada natija yo'q."
+
+msgid "Time"
+msgstr "Vaqt"
+
+msgid "To"
+msgstr "Gacha"
+
+msgid "Toggle dark/light mode"
+msgstr "Qorong'i / yorug' rejim"
+
+msgid "Toggle filter"
+msgstr "Filtrni ochish/yopish"
+
+msgid "Toggle password visibility"
+msgstr "Parolni ko'rsatish"
+
+msgid "Toggle sidebar"
+msgstr "Yon menyuni ochish/yopish"
+
+msgid "Toggle sorting"
+msgstr "Saralash"
+
+msgid "True"
+msgstr "Ha"
+
+msgid "Type to search"
+msgstr "Qidirish uchun yozing"
+
+msgid "Unknown"
+msgstr "Noma'lum"
+
+msgid "Update"
+msgstr "Yangilash"
+
+msgid "User"
+msgstr "Foydalanuvchi"
+
+msgid "User Agent"
+msgstr "Brauzer"
+
+msgid "User permissions"
+msgstr "Foydalanuvchi huquqlari"
+
+msgid "Username"
+msgstr "Login"
+
+msgid "Value"
+msgstr "Qiymat"
+
+msgid "View"
+msgstr "Ko'rish"
+
+msgid "View on site"
+msgstr "Saytda ko'rish"
+
+msgid "View site"
+msgstr "Saytni ochish"
+
+msgid "Welcome"
+msgstr "Xush kelibsiz"
+
+msgid "Welcome back to"
+msgstr "Boshqaruv paneliga kirish —"
+
+msgid "Yes"
+msgstr "Ha"
+
+msgid "Yes, I’m sure"
+msgstr "Ha, ishonchim komil"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr "Sizda hech narsani ko'rish yoki o'zgartirish huquqi yo'q."
+
+msgid "You have been successfully logged out from the administration"
+msgstr "Boshqaruv panelidan chiqdingiz"
+
+msgid "Your password was changed."
+msgstr "Parolingiz o'zgartirildi."
+
+msgid "access attempt"
+msgstr "kirish urinishi"
+
+msgid "access attempt expiration"
+msgstr "urinish muddati"
+
+msgid "access attempt expirations"
+msgstr "urinish muddatlari"
+
+msgid "access attempts"
+msgstr "kirish urinishlari"
+
+msgid "access failure"
+msgstr "xato kirish"
+
+msgid "access failures"
+msgstr "xato kirishlar"
+
+msgid "access log"
+msgstr "kirish yozuvi"
+
+msgid "access logs"
+msgstr "kirishlar tarixi"
+
+msgid "active"
+msgstr "faol"
+
+msgid "date joined"
+msgstr "ro'yxatdan o'tgan"
+
+msgid "email address"
+msgstr "elektron pochta"
+
+msgid "first name"
+msgstr "ism"
+
+msgid "groups"
+msgstr "guruhlar"
+
+msgid "last login"
+msgstr "oxirgi kirish"
+
+msgid "last name"
+msgstr "familiya"
+
+msgid "password"
+msgstr "parol"
+
+msgid "staff status"
+msgstr "xodim holati"
+
+msgid "superuser status"
+msgstr "superfoydalanuvchi"
+
+msgid "user permissions"
+msgstr "foydalanuvchi huquqlari"
+
+msgid "username"
+msgstr "login"

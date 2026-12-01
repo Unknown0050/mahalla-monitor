@@ -1,0 +1,10 @@
+Django>=5.0,<5.3
+Pillow>=10.0
+django-unfold==0.91.0  # Python 3.11 bilan ishlaydigan oxirgi versiya
+django-axes==9.1.0    # parolni terib ko'rishni cheklash (Python >=3.11, Django 5.2)
+cryptography>=42      # zaxira nusxalarni va autentifikator kalitlarini shifrlash
+segno==1.6.6          # autentifikator ilovasi uchun QR-kod (sof Python)
+# PostgreSQL uchun:
+# psycopg[binary]>=3.1
+whitenoise>=6.6       # statik fayllar (CSS, JS) ni Django o'zi beradi — Render va Nginx'siz serverlar uchun
+gunicorn>=22.0; sys_platform != "win32"   # serverda ishga tushirish (Windows'da kerak emas, runserver ishlatiladi)

@@ -1,0 +1,198 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}Profil{% endblock %}
+{% block content %}
+<div class="stack">
+<section class="profile-head">
+  <div class="avatar" aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:"" }}</div>
+  <div class="who-txt">
+    <div class="eyebrow">{% if user.is_xodim %}{{ user.get_lavozim_display|default:"Tizim ma'muri" }}{% else %}Fuqaro{% endif %}{% if user.mahalla %} · {{ user.mahalla }}{% endif %}</div>
+    <h1>{{ user.fio|default:user.username }}</h1>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <span class="tag mono">@{{ user.username }}</span>
+      {% if not user.is_xodim %}{% for t in user.toifalar %}<span class="tag td">{{ t }}</span>{% endfor %}
+{% endif %}
+    </div>
+  </div>
+  <div class="row profile-actions">
+    <a class="btn primary" href="{% url 'profil_tahrir' %}">Tahrirlash</a>
+    <a class="btn" href="{% url 'parol' %}">Parolni o'zgartirish</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn chiqish" type="submit">Chiqish</button></form>
+  </div>
+</section>
+
+{% if toliq_pct < 100 %}
+<div class="panel completeness">
+  <div class="spread" style="align-items:center"><div><h3>Profil {{ toliq_pct }}% to'ldirilgan</h3><p class="sub" style="margin-top:4px">Yetishmayapti: {{ yetishmaydi|join:", " }}. To'liq profil murojaat va arizalaringizni tezroq ko'rib chiqishga yordam beradi.</p></div><a class="btn sm" href="{% url 'profil_tahrir' %}">To'ldirish</a></div>
+  <div class="progress-line"><span style="width:{{ toliq_pct }}%"></span></div>
+</div>
+{% endif %}
+
+<div class="stat-hero">
+  {% for nomi, n, url in faoliyat %}
+  <a class="sk" href="{{ url }}"><span class="label">{{ nomi }}</span><span class="val">{{ n }}</span></a>
+  {% endfor %}
+</div>
+
+<div class="grid-2e">
+  <div class="panel">
+    <div class="panel-head"><h2>Shaxsiy ma'lumotlar</h2><a class="sub" href="{% url 'profil_tahrir' %}">O'zgartirish</a></div>
+    <dl class="dl">
+      <dt>Familiya</dt><dd>{{ user.last_name|default:"—" }}</dd>
+      <dt>Ism</dt><dd>{{ user.first_name|default:"—" }}</dd>
+      <dt>Otasining ismi</dt><dd>{{ user.otasining_ismi|default:"—" }}</dd>
+      <dt>Tug'ilgan sana</dt><dd>{% if user.tugilgan_sana %}{{ user.tugilgan_sana|date:"d.m.Y" }} <span class="sub">({{ yosh }} yosh)</span>{% else %}—{% endif %}</dd>
+      <dt>Jinsi</dt><dd>{{ user.get_jins_display|default:"—" }}</dd>
+      <dt>Telefon</dt><dd class="mono">{{ user.telefon|default:"—" }}</dd>
+      {% if user.email %}<dt>Elektron pochta</dt><dd>{{ user.email }}</dd>{% endif %}
+    </dl>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>{% if user.is_xodim %}Xizmat ma'lumotlari{% else %}Yashash joyi{% endif %}</h2></div>
+    <dl class="dl">
+      {% if user.is_xodim %}
+        <dt>Lavozim</dt><dd>{{ user.get_lavozim_display|default:"Tizim ma'muri" }}{% if user.lavozim == "hokim" %} <span class="sub">· yettilik kotibi</span>{% elif user.lavozim == "rais" %} <span class="sub">· yettilik rahbari</span>{% endif %}</dd>
+        <dt>Mahalla</dt><dd>{% if user.mahalla %}{{ user.mahalla.nomi }} MFY{% elif user.is_admin %}Barcha mahallalar{% else %}—{% endif %}</dd>
+        {% if user.mahalla %}<dt>Tuman</dt><dd>{{ user.mahalla.tuman }}, {{ user.mahalla.viloyat }}</dd>{% endif %}
+        <dt>Manzil</dt><dd>{{ user.manzil|default:"—" }}</dd>
+        <dt>Ruxsatlar</dt><dd>{% if user.is_admin %}Barcha mahallalar ma'lumotlari va boshqaruv paneli{% else %}Faqat {{ user.mahalla.nomi }} MFY ma'lumotlari{% endif %}</dd>
+      {% else %}
+        <dt>Mahalla</dt><dd>{% if user.mahalla %}{{ user.mahalla.nomi }} MFY{% else %}<a href="{% url 'profil_tahrir' %}">Tanlanmagan — tanlang</a>{% endif %}</dd>
+        {% if user.mahalla %}<dt>Tuman</dt><dd>{{ user.mahalla.tuman }}, {{ user.mahalla.viloyat }}</dd>{% endif %}
+        <dt>Manzil</dt><dd>{{ user.manzil|default:"—" }}</dd>
+        <dt>Oila a'zolari</dt><dd>{% if user.oila_azolari %}{{ user.oila_azolari }} kishi{% else %}—{% endif %}</dd>
+        {% if user.mahalla.telefon %}<dt>MFY telefoni</dt><dd class="mono">{{ user.mahalla.telefon }}</dd>{% endif %}
+      {% endif %}
+    </dl>
+  </div>
+
+  {% if not user.is_xodim %}
+  <div class="panel">
+    <div class="panel-head"><h2>Davlat daftarlari</h2></div>
+    {% if user.toifalar %}
+      <div class="row" style="gap:8px;margin-bottom:12px">{% for t in user.toifalar %}<span class="tag td">{{ t }}</span>{% endfor %}</div>
+      {% for q in daftar_qarorlar %}
+        <div class="status-box ok" style="margin-bottom:6px"><b>✓ {{ q.get_daftar_display }}ga {{ q.get_amal_display|lower }}</b><span>{{ q.qaror_vaqt|date:"d.m.Y" }} · {{ q.get_qaror_turi_display }}{% if q.qaror_bergan %} · {{ q.qaror_bergan.fio }}{% endif %}</span></div>
+      {% endfor %}
+    {% else %}
+      <p class="sub">Siz hozircha davlat daftarlarida turmaysiz.</p>
+    {% endif %}
+    <p class="sub" style="margin-top:12px">«Temir daftar», «Yoshlar daftari» va «Ayollar daftari»ga kiritish davlat ro'yxati asosida amalga oshiriladi. Mahalla raisi tavsiya beradi yoki masala mahalla yettiligi kelishuvi bilan hal qilinadi. Oilangiz og'ir ahvolda bo'lsa, <a href="{% url 'murojaat:yangi' %}?k=tdaftar">murojaat yuboring</a>.</p>
+  </div>
+  {% endif %}
+
+  {% if kredit %}
+  <div class="panel" id="kredit">
+    <div class="panel-head"><div><h2>Kredit imkoniyatlari</h2><span class="sub">imtiyozli dasturlar va arizalaringiz</span></div><a class="btn sm" href="{% url 'kredit:dasturlar' %}{% if kredit.mos_soni %}?faqat_mos=1{% endif %}">Dasturlar →</a></div>
+    {% if kredit.mos_soni %}
+      <p class="sub" style="margin-bottom:8px">Sizga mos <b>{{ kredit.mos_soni }}</b> ta dastur bor.</p>
+      <div class="feed">{% for d in kredit.mos %}<a href="{{ d.get_absolute_url }}"><span class="t">{{ d.nomi }}</span><span class="m">{{ d.bank }} · {{ d.foiz|floatformat:"-1" }}% yillik</span></a>{% endfor %}</div>
+    {% else %}
+      <p class="sub">Hozircha sizga mos imtiyozli dastur yo'q. Barcha fuqarolar uchun ochiq dasturlarni <a href="{% url 'kredit:dasturlar' %}">ko'rishingiz mumkin</a>.</p>
+    {% endif %}
+    {% if kredit.ariza_soni %}
+      <div class="eyebrow" style="margin:14px 0 4px">Arizalarim · {{ kredit.ariza_soni }}</div>
+      <div class="feed">{% for a in kredit.arizalar %}<a href="{{ a.get_absolute_url }}"><span class="t">{{ a.dastur.nomi }}</span><span class="m"><span class="mono">{{ a.raqam }}</span> · {{ a.summa|som }} so'm</span><span class="pill {% if a.holat == 'berildi' %}st-hal{% elif a.holat == 'rad' %}st-rad{% elif a.holat == 'yuborildi' %}st-yangi{% else %}st-korib{% endif %}">{{ a.get_holat_display }}</span></a>{% endfor %}</div>
+      {% if kredit.ariza_soni > 4 %}<a class="sub" href="{% url 'kredit:arizalarim' %}">Barcha arizalar →</a>{% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if TELEGRAM_YOQILGAN %}
+  <div class="panel" id="telegram">
+    <div class="panel-head"><div><h2>Telegram bot</h2><span class="sub">{% if telegram.bot %}@{{ telegram.bot }}{% else %}sozlanmagan{% endif %}</span></div></div>
+    {% if telegram.profil %}
+      <div class="status-box ok"><b>✓ Ulangan</b><span>{% if telegram.profil.username %}@{{ telegram.profil.username }} · {% endif %}{{ telegram.profil.ulangan|date:"d.m.Y" }} · bildirishnomalar {% if telegram.profil.bildirishnoma %}yoqilgan{% else %}o'chirilgan{% endif %}</span></div>
+      <p class="sub" style="margin-top:10px">{% if user.is_xodim %}Sizga biriktirilgan yangi murojaatlar, murojaatchi izohlari va kunlik eslatma botga keladi; holatni bot tugmalari bilan o'zgartirasiz.{% else %}Murojaatlaringiz holati o'zgarsa yoki xodim izoh yozsa, bot xabar beradi. Botda murojaat yuborish ham mumkin.{% endif %}</p>
+      <div class="row" style="margin-top:12px">{% if telegram.bot %}<a class="btn sm" href="https://t.me/{{ telegram.bot }}" target="_blank" rel="noopener">Botni ochish</a>{% endif %}
+        <form method="post" action="{% url 'telegram:uzish' %}">{% csrf_token %}<button class="btn sm ghost">Uzish</button></form></div>
+    {% elif telegram.bot %}
+      <p class="sub">Botni ulasangiz, {% if user.is_xodim %}yangi murojaatlar haqida darhol xabar olasiz va ularni telefondan boshqarasiz{% else %}murojaat yuborish va holati haqida xabar olish Telegram'da bo'ladi{% endif %}.</p>
+      <form method="post" action="{% url 'telegram:ulash' %}" style="margin-top:12px">{% csrf_token %}<button class="btn primary">Telegram'ni ulash</button></form>
+      <p class="sub" style="margin-top:8px">Tugma botni ochadi — u yerda «Start»ni bosing. Havola 30 daqiqa amal qiladi.</p>
+    {% else %}
+      <p class="sub">Telegram bot hali sozlanmagan. Tizim ma'muri <code>.env</code> fayliga bot tokeni va nomini yozishi kerak.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="panel" id="xavfsizlik">
+    <div class="panel-head"><div><h2>Ikki bosqichli kirish</h2><span class="sub">login va paroldan keyin yana bir himoya</span></div></div>
+    {% if xavfsizlik.faol %}
+      <div class="status-box ok"><b>✓ Yoqilgan</b><span>Kirishda paroldan keyin {% if xavfsizlik.parol and xavfsizlik.ilova %}ikkinchi parol va ilova kodi{% elif xavfsizlik.parol %}ikkinchi parolingiz{% else %}ilovadagi 6 xonali kod{% endif %} so'raladi{% if xavfsizlik.majburiy %} · yettilik a'zolari uchun majburiy{% endif %}</span></div>
+    {% elif xavfsizlik.majburiy %}
+      <div class="status-box warn"><b>Qo'yilmagan</b><span>Yettilik a'zolari uchun majburiy.</span></div>
+    {% else %}
+      <div class="status-box"><b>O'chirilgan</b><span>Hozir faqat parol bilan kirasiz. Asosiy parolingiz begona odamga ma'lum bo'lib qolsa, hisobingizga kira oladi.</span></div>
+    {% endif %}
+
+    <div class="ib-usul">
+      <div><b>Ikkinchi parol</b> {% if xavfsizlik.parol %}<span class="tag ok">qo'yilgan</span>{% else %}<span class="tag">yo'q</span>{% endif %}
+        <div class="sub">O'zingiz qo'yadigan va faqat o'zingiz biladigan qo'shimcha parol.</div></div>
+      <a class="btn sm {% if not xavfsizlik.parol %}primary{% endif %}" href="{% url 'ikkinchi_parol' %}">{% if xavfsizlik.parol %}Almashtirish{% else %}Qo'yish{% endif %}</a>
+    </div>
+    <div class="ib-usul">
+      <div><b>Telefon ilovasi</b> <span class="sub">(ixtiyoriy)</span> {% if xavfsizlik.ilova %}<span class="tag ok">ulangan</span>{% endif %}
+        <div class="sub">Google/Microsoft Authenticator kabi ilovadagi 6 xonali kod. Ikkinchi parol bilan birga yoqilsa, ikkalasi ham so'raladi.</div></div>
+      <a class="btn sm" href="{% url 'ikki_bosqich_sozla' %}">{% if xavfsizlik.ilova %}Yangi telefonga ulash{% else %}Ulash{% endif %}</a>
+    </div>
+
+    {% if xavfsizlik.faol %}
+      <p class="sub" style="margin-top:10px">Zaxira kodlar: <b>{{ xavfsizlik.zaxira }}</b> ta qoldi{% if xavfsizlik.zaxira <= 2 %} — <b style="color:var(--crit)">yangilarini yarating</b>{% endif %}. Ular ikkinchi parolni unutganda yoki telefon yo'qolganda kirish uchun kerak.</p>
+      <form method="post" action="{% url 'ikki_bosqich' %}" class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:flex-end">{% csrf_token %}
+        <div class="field" style="min-width:200px"><label for="ib-parol">Asosiy parolingiz</label><input id="ib-parol" type="password" name="parol" autocomplete="current-password" required></div>
+        <button class="btn sm" name="amal" value="zaxira">Yangi zaxira kodlar</button>
+        {% if xavfsizlik.ilova and xavfsizlik.parol or xavfsizlik.ilova and not xavfsizlik.majburiy %}<button class="btn sm chiqish" name="amal" value="ochirish">Ilovani uzish</button>{% endif %}
+      </form>
+    {% endif %}
+  </div>
+
+  {% if kim_kordi is not None %}
+  <div class="panel" id="kim-kordi">
+    <div class="panel-head"><div><h2>Ma'lumotlaringizni kim ko'rdi</h2><span class="sub">mahalla yettiligi a'zolari ma'lumotlaringizni ochganda shu yerda ko'rinadi</span></div></div>
+    {% if kim_kordi %}
+    <div class="table-wrap"><table><thead><tr><th>Vaqt</th><th>Kim</th><th>Nima</th></tr></thead><tbody>
+      {% for j in kim_kordi %}<tr><td class="mono">{{ j.vaqt|date:"d.m.Y H:i" }}</td><td>{{ j.lavozim }}</td><td>{{ j.get_amal_display }}: {{ j.obyekt_turi|default:"ma'lumot" }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="sub">Hozircha hech kim ochmagan.</p>{% endif %}
+    <p class="sub" style="margin-top:10px">Kimdir asossiz ko'rgan deb hisoblasangiz — mahalla raisi yoki hokimlikka murojaat qiling.</p>
+  </div>
+  {% endif %}
+
+  <div class="panel">
+    <div class="panel-head"><h2>Hisob</h2></div>
+    <dl class="dl">
+      <dt>Login</dt><dd class="mono">{{ user.username }}</dd>
+      <dt>Rol</dt><dd>{{ user.get_rol_display }}</dd>
+      <dt>Ro'yxatdan o'tgan</dt><dd>{{ user.date_joined|date:"d.m.Y" }}</dd>
+      <dt>Oxirgi kirish</dt><dd>{{ user.last_login|date:"d.m.Y H:i"|default:"—" }}</dd>
+      <dt>Parol</dt><dd><a href="{% url 'parol' %}">O'zgartirish</a></dd>
+    </dl>
+    {% if kirishlar %}
+    <details style="margin-top:12px"><summary>Oxirgi kirishlar</summary>
+      <ul class="plain" style="margin-top:8px">{% for k in kirishlar %}<li class="sub"><span class="mono">{{ k.attempt_time|date:"d.m.Y H:i" }}</span> · {{ k.ip_address|default:"—" }} · {{ k.user_agent|truncatechars:40 }}</li>{% endfor %}</ul>
+      <p class="sub">Tanimagan kirishni ko'rsangiz — darhol parolni almashtiring.</p>
+    </details>
+    {% endif %}
+    <p class="sub" style="margin-top:14px">{% if user.is_xodim %}Fuqarolarning shaxsiy ma'lumotlarini faqat xizmat vazifasi doirasida ishlating va boshqalarga oshkor qilmang.{% else %}Ma'lumotlaringizni faqat siz va mahallangiz yettiligi ko'radi.{% endif %}</p>
+    <form method="post" action="{% url 'logout' %}" class="chiqish-blok">{% csrf_token %}
+      <div><b>Hisobdan chiqish</b><div class="sub">Begona yoki umumiy qurilmadan foydalangan bo'lsangiz, albatta chiqing.</div></div>
+      <button class="btn chiqish" type="submit">Chiqish</button>
+    </form>
+    {% if not user.is_xodim %}
+    <details id="rozilik" style="margin-top:14px"><summary>Rozilikni qaytarib olish va ma'lumotlarni o'chirish</summary>
+      <form method="post" action="{% url 'rozilik_qaytar' %}" class="stack" style="margin-top:10px;gap:10px">{% csrf_token %}
+        <p class="sub">Ism, telefon, manzil, tug'ilgan sana va boshqa shaxsiy ma'lumotlaringiz o'chiriladi, hisobingiz yopiladi va
+          qayta tiklab bo'lmaydi. Yuborgan murojaatlaringiz mahalla statistikasi uchun <b>anonim</b> holda saqlanadi.</p>
+        <label class="row" style="gap:8px"><input type="checkbox" name="tasdiq" value="ha" required> Tushundim, ma'lumotlarim o'chirilsin</label>
+        <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
+          <div class="field" style="min-width:200px"><label for="rz-parol">Parolingiz</label><input id="rz-parol" type="password" name="parol" autocomplete="current-password" required></div>
+          <button class="btn chiqish">Ma'lumotlarimni o'chirish</button>
+        </div>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+</div>
+</div>
+{% endblock %}

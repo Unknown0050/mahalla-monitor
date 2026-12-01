@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Kimga murojaat qilaman?{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread">
+  <div><div class="eyebrow">Mahalla yettiligi{% if mahalla %} · {{ mahalla }}{% endif %}</div>
+    <h1>Kimga murojaat qilaman?</h1>
+    <p class="sub" style="margin-top:6px;max-width:72ch">Mahalla yettiligi — mahallada aholi bilan bevosita ishlaydigan yetti mas'ul shaxs. Avvalgi «mahalla beshligi»ga soliq inspektori va ijtimoiy xodim qo'shilishi bilan 2023-yil sentabrda tashkil etilgan. Asosiy maqsadi — fuqarolarga manzilli yordam ko'rsatish va mahallada ijtimoiy-iqtisodiy barqarorlikni ta'minlash.</p></div>
+  {% if user.is_authenticated and not user.is_xodim %}<a class="btn primary" href="{% url 'murojaat:yangi' %}">+ Murojaat yuborish</a>{% elif not user.is_authenticated %}<a class="btn saffron" href="{% url 'royxat' %}">Ro'yxatdan o'tib murojaat yuborish</a>{% endif %}
+</div>
+
+<div class="y-grid">
+  {% for r in rollar %}
+  <article class="y-card {% if r.key == 'rais' %}lead{% endif %}" id="{{ r.key }}">
+    <div class="y-head">
+      <span class="role-ico big ri-{{ r.key }}" aria-hidden="true">{% include "partials/rol_ico.html" with r=r.key %}</span>
+      <div style="min-width:0"><span class="eyebrow">{{ forloop.counter }}-a'zo{% if r.vazifa_soni %} · {{ r.vazifa_soni }} ta vazifa{% endif %}</span><h2>{{ r.nomi }}</h2></div>
+    </div>
+    <p class="sub">{{ r.tavsif }}</p>
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">Qachon murojaat qilinadi</div>
+      <ul class="y-list">{% for m in r.masalalar %}<li>{{ m }}</li>{% endfor %}</ul>
+    </div>
+    {% if user.is_authenticated and not user.is_xodim %}
+    <div class="chips-row">{% for k, nomi, b, mx, misol in r.masala_kalitlar|slice:":4" %}<a class="chip-link" href="{% url 'murojaat:yangi' %}?k={{ k }}">{{ nomi }} →</a>{% endfor %}</div>
+    {% endif %}
+    {% if mahalla %}
+    <div class="y-person">
+      {% if r.xodim %}<span class="avatar sm" aria-hidden="true">{{ r.xodim.first_name|first|upper }}{{ r.xodim.last_name|first|upper }}</span>
+        <div><b>{{ r.xodim.fio }}</b>{% if r.xodim.telefon %}<span class="mono">{{ r.xodim.telefon }}</span>{% endif %}</div>
+      {% else %}<span class="sub">Bu lavozim hozircha tayinlanmagan — masala raisga yo'naltiriladi.</span>{% endif %}
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Masala</th><th>Kimga murojaat qilinadi</th></tr></thead>
+    <tbody>{% for r in rollar %}<tr><td>{{ r.masalalar|join:", " }}</td><td><a class="t" href="#{{ r.key }}">{{ r.nomi }}</a></td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<div class="grid-2e">
+  <div class="panel">
+    <div class="panel-head"><h2>Birgalikdagi qaror</h2></div>
+    <p>Bir nechta a'zoga tegishli masalalar, masalan kam ta'minlangan oilaga moddiy yordam yoki subsidiya ajratish, yettilikning birgalikdagi qarori bilan hal qilinadi. «Temir daftar», «Yoshlar daftari» va «Ayollar daftari» orqali ijtimoiy yordam ham shunday ajratiladi. Bunday hollarda <b>mahalla raisidan</b> boshlash qulay.</p>
+    <p class="sub" style="margin-top:10px">Barcha a'zolar uchun {{ umumiy_soni }} ta umumiy hamkorlikdagi vazifa huquqiy jihatdan mustahkamlangan. Majlis kamida 5 a'zo (uchdan ikki qismi) qatnashganda vakolatli; qaror oddiy ko'pchilik ovozi bilan, ovozlar teng bo'lsa rais ovozi hal qiluvchi.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Mahallada hal bo'lmasa</h2></div>
+    <p>Masala mahalla darajasida hal bo'lmasa, <b>tuman (shahar) hokimligi</b> yoki <b>Xalq qabulxonasiga</b> murojaat qilish mumkin. Tizimda yettilik a'zosi murojaatingizni o'zi ham yuqori organga yuborishi mumkin — bu murojaat sahifasida ko'rinadi.</p>
+    <p class="sub" style="margin-top:10px">Hayot yoki sog'liqqa bevosita xavf bo'lsa, kutmang: <b>102</b> (politsiya), <b>103</b> (tez yordam), <b>101</b> (yong'in xizmati).</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h2>Raqamlarda</h2></div>
+  <p>{{ statistika_matn }} Mahalla raislari a'zolar faoliyatini KPI asosida baholashda 20 foiz ball berish huquqiga ega.</p>
+  <div class="eyebrow" style="margin:16px 0 8px">Manbalar</div>
+  <ul class="y-list sources">{% for t, url in manbalar %}<li><a href="{{ url }}" target="_blank" rel="noopener">{{ t }}</a></li>{% endfor %}</ul>
+</div>
+</div>
+{% endblock %}

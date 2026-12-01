@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}{{ f.fio }}{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread">
+  <div><div class="eyebrow"><a href="{% url 'fuqarolar' %}">Fuqarolar reyestri</a> · {{ f.mahalla }}</div><h1>{{ f.fio|default:f.username }}</h1>
+    <div class="row" style="margin-top:10px">{% for t in f.toifalar %}<span class="tag td">{{ t }}</span>{% empty %}<span class="sub">Davlat daftarlarida turmaydi</span>{% endfor %}</div></div>
+</div>
+<div class="grid-2">
+  <div class="stack">
+    {% if ruxsat.hujjat %}{% include "hujjat/_blok.html" with open_upload=False %}{% endif %}
+    <div class="panel"><div class="panel-head"><h2>Murojaatlari</h2><span class="sub">{{ f.murojaatlar.count }} ta</span></div>
+      <div class="feed">{% for m in murojaatlar %}<a href="{{ m.get_absolute_url }}"><span class="t">{{ m.sarlavha }}</span><span class="m"><span class="mono">{{ m.raqam }}</span> · {{ m.get_kategoriya_display }} · {{ m.yaratilgan|date:"d.m.Y" }}</span><span class="pill {{ m.holat|holat_cls }}">{{ m.get_holat_display }}</span></a>{% empty %}<p class="sub">Murojaat yo'q.</p>{% endfor %}</div></div>
+    {% if ruxsat.kredit %}<div class="panel"><div class="panel-head"><h2>Kredit arizalari</h2></div>
+      <div class="feed">{% for a in arizalar %}<a href="{{ a.get_absolute_url }}"><span class="t">{{ a.dastur.nomi }}</span><span class="m"><span class="mono">{{ a.raqam }}</span> · {{ a.summa|som }} so'm</span><span class="pill {{ a.holat|holat_cls }}">{{ a.get_holat_display }}</span></a>{% empty %}<p class="sub">Ariza yo'q.</p>{% endfor %}</div></div>{% endif %}
+    {% if not ruxsat.kredit or not ruxsat.hujjat or not ruxsat.daftar %}<p class="sub">Lavozimingiz bo'yicha profilning ba'zi bo'limlari ko'rsatilmaydi (shaxsiy ma'lumotlarni himoya qilish).</p>{% endif %}
+  </div>
+  <div class="stack">
+  {% if ruxsat.daftar %}<section class="panel" id="daftar">
+    <div class="panel-head"><div><h2>Davlat daftarlari</h2><span class="sub">taklif → rais tavsiyasi yoki yettilik kelishuvi</span></div></div>
+    <div class="daftar-grid">{% for d, l, bor in daftarlar %}<div class="daftar-cell {% if bor %}on{% endif %}"><span>{{ l }}</span><b>{% if bor %}✓ Turadi{% else %}—{% endif %}</b></div>{% endfor %}</div>
+
+    {% for t in tavsiyalar %}{% if t.kutilmoqda %}
+    <div class="tavsiya pending">
+      <div class="tv-head"><b>{{ t.get_daftar_display }}ga {{ t.get_amal_display|lower }}</b><span class="tag {% if t.muddati_otgan %}mx{% else %}td{% endif %}">{% if t.muddat %}Muddat: {{ t.muddat|date:"d.m.Y" }}{% else %}Qaror kutmoqda{% endif %}</span></div>
+      <div class="sub">{{ t.yaratilgan|date:"d.m.Y" }} · taklif: {{ t.taklif_berdi.get_lavozim_display|default:"—" }} {{ t.taklif_berdi.fio }}{% if t.shoshilinch %} · <b style="color:var(--crit)">shoshilinch</b>{% endif %}</div>
+      <p class="tv-asos">{{ t.asos }}</p>
+      {% if t.ijtimoiy_baho %}<p class="tv-asos"><b>Ijtimoiy xodim bahosi:</b> {{ t.ijtimoiy_baho }}</p>{% endif %}
+      {% if rais_mi %}{% include "partials/daftar_qaror.html" %}{% else %}<p class="sub">Qarorni mahalla raisi qabul qiladi.</p>{% endif %}
+    </div>
+    {% endif %}{% endfor %}
+
+    <details class="upload" {% if not tavsiyalar %}open{% endif %}>
+      <summary>+ Taklif kiritish</summary>
+      <form method="post" action="{% url 'daftar_taklif' f.pk %}" class="form" style="grid-template-columns:1fr 1fr">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}#daftar">
+        <div class="field"><label for="tv-daftar">Daftar</label><select id="tv-daftar" name="daftar">{% for d, l, bor in daftarlar %}<option value="{{ d }}">{{ l }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="tv-amal">Amal</label><select id="tv-amal" name="amal"><option value="kiritish">Kiritish</option><option value="chiqarish">Chiqarish</option></select></div>
+        <div class="field full"><label for="tv-asos">Asos <span class="req">*</span></label><textarea id="tv-asos" name="asos" rows="3" placeholder="Oilaning ahvoli, xonadon o'rganilgan sana, davlat ro'yxatidagi ma'lumot"></textarea></div>
+        <div class="field full" data-daftar="temir_daftar"><label for="tv-baho">Ijtimoiy xodim bahosi <span class="req">*</span></label><textarea id="tv-baho" name="ijtimoiy_baho" rows="3" placeholder="Oila ehtiyojlarini baholash natijasi: ishlaydigan a'zo, kasallik, boquvchisini yo'qotish, uy-joy sharoiti, daromad"></textarea>
+          <label class="consent" style="margin-top:6px"><input type="checkbox" name="shoshilinch" value="1"> Shoshilinch holat (yong'in, suv toshqini, og'ir kasallik) — yettilik 1 kunda ko'rib chiqadi</label></div>
+        <div class="field full" data-daftar="kam_taminlangan" hidden><label for="tv-hujjat">Ma'lumotnoma raqami va sanasi <span class="req">*</span></label><input id="tv-hujjat" name="hujjat_raqami" maxlength="80" placeholder="my.gov.uz: «Ijtimoiy reyestrga kiritilgani to'g'risida ma'lumotnoma» №, sana">
+          <span class="help">Ijtimoiy reyestr holatini davlat tizimi belgilaydi — bu yerda faqat qayd etiladi, rais qarori kerak emas.</span></div>
+        <p class="sub full" id="tv-qoida">«Temir daftar» taklifi 5 kunda ko'rib chiqiladi. «Ayollar daftari» — 30 yoshdan katta ayollar, «Yoshlar daftari» — 30 yoshgacha.</p>
+        <div class="form-actions"><button class="btn primary">Taklifni kiritish</button></div>
+      </form>
+    </details>
+
+    {% with tarix=tavsiyalar %}{% if tarix %}
+    <div class="eyebrow" style="margin:16px 0 6px">Qarorlar tarixi</div>
+    <ol class="timeline">{% for t in tarix %}{% if not t.kutilmoqda %}<li class="{% if t.holat == 'tasdiqlandi' %}st{% endif %}"><b>{{ t.get_daftar_display }}ga {{ t.get_amal_display|lower }}: {{ t.get_holat_display|lower }}</b>
+      <time>{{ t.qaror_vaqt|date:"d.m.Y" }}{% if t.qaror_turi %} · {{ t.get_qaror_turi_display }}{% endif %}{% if t.ha is not None %} (ha {{ t.ha }}, yo'q {{ t.yoq }}){% endif %}{% if t.qaror_bergan %} · {{ t.qaror_bergan.fio }}{% endif %}</time>
+      {% if t.qaror_izoh %}<div class="quote">{{ t.qaror_izoh }}</div>{% endif %}</li>{% endif %}{% endfor %}</ol>
+    {% endif %}{% endwith %}
+  </section>{% endif %}
+  <div class="panel">
+    <div class="panel-head"><h2>Ma'lumotlar</h2></div>
+    <dl class="dl">
+      <dt>Telefon</dt><dd class="mono">{{ f.telefon|default:"—" }}</dd>
+      <dt>Manzil</dt><dd>{{ f.manzil|default:"—" }}</dd>
+      <dt>Tug'ilgan sana</dt><dd>{{ f.tugilgan_sana|date:"d.m.Y"|default:"—" }}</dd>
+      <dt>Jinsi</dt><dd>{{ f.get_jins_display|default:"—" }}</dd>
+      <dt>Oila a'zolari</dt><dd>{{ f.oila_azolari|default:"—" }}</dd>
+      <dt>Ro'yxatdan o'tgan</dt><dd>{{ f.date_joined|date:"d.m.Y" }}</dd>
+
+    </dl>
+  </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}<script>
+(function () {
+  var sel = document.getElementById("tv-daftar"); if (!sel) return;
+  function yangila() {
+    document.querySelectorAll("[data-daftar]").forEach(function (el) { el.hidden = el.getAttribute("data-daftar") !== sel.value; });
+  }
+  sel.addEventListener("change", yangila); yangila();
+})();
+</script>{% endblock %}

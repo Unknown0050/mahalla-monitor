@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Kirish vaqtincha cheklandi{% endblock %}
+{% block content %}
+<div class="auth stack">
+  <div><div class="eyebrow">Xavfsizlik</div><h1>Kirish vaqtincha cheklandi</h1></div>
+  <div class="panel">
+    <p>Parol bir necha marta noto'g'ri kiritildi. Hisobingizni himoya qilish uchun kirish vaqtincha to'xtatildi. Taxminan <b>15 daqiqadan</b> keyin qayta urinib ko'ring.</p>
+    <p class="sub" style="margin-top:10px">Parolni unutgan bo'lsangiz — mahalla raisi yoki tizim ma'muriga murojaat qiling.
+      Agar siz kirishga urinmagan bo'lsangiz, kimdir parolingizni topishga harakat qilgan bo'lishi mumkin: kirgandan keyin parolni almashtiring va ikki bosqichli kirishni yoqing.</p>
+  </div>
+  <a class="btn" href="{% url 'home' %}">Bosh sahifa</a>
+</div>
+{% endblock %}

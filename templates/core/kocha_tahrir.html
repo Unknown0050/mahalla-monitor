@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ k.nomi }} — pasport{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:920px">
+{% include "partials/monitoring_tabs.html" %}
+<div><div class="eyebrow">Infratuzilma pasporti · {{ k.mahalla.nomi }}</div><h1>{{ k.nomi }}</h1></div>
+<form method="post" class="stack">{% csrf_token %}
+  <div class="panel form">
+    <div class="field"><label for="xon">Xonadonlar soni</label><input id="xon" name="xonadon" type="number" min="0" value="{{ k.xonadon }}" required></div>
+    <div class="field"><label for="aho">Aholi soni (taxminan)</label><input id="aho" name="aholi" type="number" min="0" value="{{ k.aholi }}"></div>
+    <p class="sub full">Ta'minlangan xonadonlar — shu xizmatdan haqiqatan foydalanayotgan xonadonlar soni (tarmoqqa ulangan va xizmat kelib turadi).</p>
+  </div>
+  <div class="panel">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Xizmat</th><th>Kuzatiladi</th><th class="num">Ta'minlangan xonadonlar</th><th>Holati</th><th>Izoh</th></tr></thead>
+      <tbody>{% for s in satrlar %}
+        <tr><td><b>{{ s.nomi }}</b></td>
+          <td><input type="checkbox" name="{{ s.x }}-bor" value="1" {% if s.h or not k.holatlar.exists %}checked{% endif %} aria-label="{{ s.nomi }} kuzatiladi"></td>
+          <td class="num"><input type="number" name="{{ s.x }}-qamrov" min="0" value="{% if s.h %}{{ s.h.qamrov }}{% else %}0{% endif %}" style="width:110px" aria-label="{{ s.nomi }}: ta'minlangan xonadonlar"></td>
+          <td><select name="{{ s.x }}-baho" aria-label="{{ s.nomi }} holati">{% for v, l in bahol %}<option value="{{ v }}" {% if s.h and s.h.baho == v or not s.h and v == "qoniqarli" %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></td>
+          <td><input name="{{ s.x }}-izoh" maxlength="255" value="{{ s.h.izoh|default:'' }}" placeholder="Masalan: quvur eskirgan" aria-label="{{ s.nomi }} izohi"></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="form-actions"><a class="btn ghost" href="{% url 'pasport' %}?mahalla={{ k.mahalla_id }}">Bekor qilish</a><button class="btn primary">Saqlash</button></div>
+</form>
+</div>
+{% endblock %}

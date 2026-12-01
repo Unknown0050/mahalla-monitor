@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Kirishni tasdiqlash{% endblock %}
+{% block content %}
+<div class="auth stack">
+  <div>
+    <div class="eyebrow">2-bosqich</div>
+    <h1>Kirishni tasdiqlang</h1>
+    <p class="sub" style="margin-top:6px">{% if parol_bor and ilova_bor %}Ikkinchi parolingizni va telefoningizdagi autentifikator ilovasida ko'rsatilgan 6 xonali kodni kiriting.{% elif parol_bor %}Hisobingiz uchun o'zingiz qo'ygan <b>ikkinchi parolni</b> kiriting.{% else %}Telefoningizdagi autentifikator ilovasini oching va «Mahalla Monitor» uchun ko'rsatilgan 6 xonali kodni kiriting.{% endif %}</p>
+  </div>
+  {% if DEMO_REJIM and parol_bor %}<div class="status-box wait">Demo: ikkinchi parol — <code>{{ DEMO.ikkinchi }}</code></div>{% endif %}
+  <form method="post" class="panel form" autocomplete="off">{% csrf_token %}
+    {% if parol_bor %}
+    <div class="field full">
+      <label for="id_ikkinchi">Ikkinchi parol</label>
+      <input id="id_ikkinchi" name="ikkinchi" type="password" autocomplete="off" required autofocus>
+    </div>
+    {% endif %}
+    {% if ilova_bor %}
+    <div class="field full">
+      <label for="id_kod">Ilovadagi kod</label>
+      <input id="id_kod" name="kod" class="kod-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="••••••" required {% if not parol_bor %}autofocus{% endif %}>
+    </div>
+    {% endif %}
+    <div class="form-actions"><button class="btn primary">Kirish</button></div>
+  </form>
+  {% if zaxira_bor %}
+  <details class="panel">
+    <summary>{% if parol_bor %}Ikkinchi parolni unutdingizmi{% if ilova_bor %} yoki telefon yoningizda emasmi{% endif %}?{% else %}Telefon yoningizda emasmi?{% endif %}</summary>
+    <form method="post" class="form" autocomplete="off" style="margin-top:10px">{% csrf_token %}
+      <div class="field full">
+        <label for="id_zaxira">Zaxira kod</label>
+        <input id="id_zaxira" name="zaxira" maxlength="9" placeholder="ABCD-EF23" required>
+        <span class="help">Ikki bosqichni yoqqaningizda berilgan 8 ta zaxira koddan biri. Har biri bir marta ishlaydi.</span>
+      </div>
+      <div class="form-actions"><button class="btn">Zaxira kod bilan kirish</button></div>
+    </form>
+  </details>
+  {% else %}
+  <p class="sub">Ikkinchi parolni unutgan bo'lsangiz va zaxira kodlaringiz qolmagan bo'lsa — tizim ma'muriga murojaat qiling.</p>
+  {% endif %}
+  <div class="row" style="justify-content:flex-end"><a class="btn ghost sm" href="{% url qaytish %}">Boshqa hisob bilan kirish</a></div>
+  {% if ilova_bor %}<p class="sub">Kod mos kelmayaptimi? Telefoningizda sana va vaqt avtomatik (tarmoqdan) olinayotganini tekshiring — kod vaqtga bog'liq.</p>{% endif %}
+</div>
+{% endblock %}

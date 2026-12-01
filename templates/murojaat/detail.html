@@ -1,0 +1,165 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}{{ m.raqam }}{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread">
+  <div><div class="eyebrow"><span class="mono">{{ m.raqam }}</span> · {{ m.get_turi_display }} · {{ m.get_kategoriya_display }}</div><h1 style="font-size:clamp(22px,2.6vw,28px)">{{ m.sarlavha }}</h1>
+    <div class="row" style="margin-top:10px"><span class="pill {{ m.holat|holat_cls }}">{{ m.get_holat_display }}</span>{% include "partials/prio.html" with p=m.ustuvorlik label=m.get_ustuvorlik_display %}{% if m.birgalikda %}<span class="tag td">Birgalikdagi qaror</span>{% endif %}{% if m.maxfiy %}<span class="tag mx">Maxfiy</span>{% endif %}{% if m.yuqori_organ %}<span class="tag up">↑ {{ m.get_yuqori_organ_display }}</span>{% endif %}{% if m.eskalatsiya and m.ochiq %}<span class="tag up">{{ m.get_eskalatsiya_display }}</span>{% endif %}{% if m.qayta_ochilgan %}<span class="tag">↻ qayta ochilgan{% if m.qayta_ochilgan > 1 %} ×{{ m.qayta_ochilgan }}{% endif %}</span>{% endif %}{% if ball and m.ochiq and not m.asosiy_id %}{% include "partials/ball.html" with b=ball.ball d=ball.daraja n=ball.daraja_nomi %}{% endif %}{% if m.asosiy_id %}<span class="tag dub">Birlashtirilgan{% if user.is_xodim %} → {{ m.asosiy.raqam }}{% endif %}</span>{% elif dublikat_soni %}<span class="tag dub">+{{ dublikat_soni }} dublikat</span>{% endif %}</div></div>
+</div>
+<div class="grid-2">
+  <div class="stack">
+    {% if m.asosiy_id and m.muallif_id == user.id %}
+    <div class="notice">Shu muammo bo'yicha avvalroq boshqa murojaat ham yuborilgan edi, shuning uchun murojaatingiz u bilan <b>birlashtirildi</b>. Yettilik ikkalasini bitta ish sifatida ko'rib chiqadi; holat o'zgarsa, shu sahifada ko'rinadi va sizga xabar beriladi.</div>
+    {% endif %}
+    {% if m.muallif_id == user.id and m.baho_kutilmoqda %}
+    <form method="post" class="panel stack baho-blok">{% csrf_token %}<input type="hidden" name="amal" value="baho">
+      <div><h2>Muammo haqiqatan hal bo'ldimi?</h2><p class="sub">Yettilik murojaatingizni «Hal qilindi» deb belgiladi. Javobingiz yettilik ishini baholashda hisobga olinadi. Hal bo'lmagan bo'lsa, murojaat qayta ochiladi va 3 ish kunida qayta ko'rib chiqiladi.</p></div>
+      <textarea name="izoh" rows="2" placeholder="Izoh (ixtiyoriy): nima hal bo'lmadi?" aria-label="Izoh" maxlength="500"></textarea>
+      <div class="row" style="gap:8px"><button class="btn primary" name="hal" value="1">✓ Ha, hal bo'ldi</button><button class="btn chiqish" name="hal" value="0">✗ Yo'q, hal bo'lmadi</button></div>
+    </form>
+    {% elif m.muallif_id == user.id and m.fuqaro_baho == "hal" %}
+    <div class="notice ok-notice">Siz muammo hal bo'lganini tasdiqlagansiz. Rahmat!</div>
+    {% endif %}
+    {% if dublikat_soni and m.muallif_id == user.id and not m.asosiy_id %}
+    <div class="notice">Shu muammo bo'yicha yana <b>{{ dublikat_soni }} kishi</b> murojaat qilgan — murojaatlar birlashtirilib, ustuvorligi oshirildi.</div>
+    {% endif %}
+    <div class="panel stack">
+      <p class="text">{{ m.matn }}</p>
+      {% if m.rasm %}<img class="photo" src="{% url 'murojaat:rasm' m.pk %}" alt="Murojaatga ilova qilingan rasm">{% endif %}
+      <dl class="dl">
+        <dt>Mahalla</dt><dd>{{ m.mahalla }}</dd>
+        <dt>Manzil</dt><dd>{{ m.manzil|default:"—" }}{% if m.joy_bor %}<div class="sub"><a href="{{ m.xarita_url }}" target="_blank" rel="noopener">Xaritada ko'rish</a> · <span class="mono">{{ m.lat|floatformat:5 }}, {{ m.lon|floatformat:5 }}</span></div>{% endif %}</dd>
+        {% if m.tasir_oila > 1 %}<dt>Ta'sir doirasi</dt><dd>Taxminan {{ m.tasir_oila }} oila</dd>{% endif %}
+        <dt>Murojaatchi</dt><dd>{% if user.is_xodim %}<a href="{% url 'fuqaro' m.muallif_id %}">{{ m.muallif.fio|default:m.muallif.username }}</a>{% else %}{{ m.muallif.fio|default:m.muallif.username }}{% endif %}{% if user.is_xodim %}{% for t in m.muallif.toifalar %} <span class="tag td">{{ t }}</span>{% endfor %}{% if m.muallif.telefon %} · <span class="mono">{{ m.muallif.telefon }}</span>{% endif %}{% endif %}</dd>
+        <dt>Yo'naltirilgan</dt><dd>{{ m.yonaltirilgan_nomi|default:"—" }}{% if m.yonaltirish_sababi %}<div class="sub">{{ m.yonaltirish_sababi }}</div>{% endif %}</dd>
+        <dt>Mas'ul xodim</dt><dd>{% if m.masul %}{{ m.masul.get_lavozim_display }}: {{ m.masul.fio }}{% if m.masul.telefon and not user.is_xodim %} · <span class="mono">{{ m.masul.telefon }}</span>{% endif %}{% else %}Hali biriktirilmagan{% endif %}</dd>
+        {% if m.yuqori_organ %}<dt>Yuborilgan tashkilot</dt><dd>{{ m.get_yuqori_organ_display }}, {{ m.yuqori_vaqt|date:"d.m.Y" }}</dd>{% endif %}
+        {% if m.tashqi_raqam %}<dt>Tashqi raqam</dt><dd class="mono">{{ m.tashqi_raqam }}</dd>{% endif %}
+        {% if m.kocha %}<dt>Ko'cha</dt><dd>{{ m.kocha.nomi }}</dd>{% endif %}
+        <dt>Yuborilgan</dt><dd>{{ m.yaratilgan|date:"d.m.Y H:i" }}</dd>
+        {% if m.nazorat_muddati and not m.asosiy_id %}<dt>Nazorat muddati</dt><dd>{{ m.nazorat_muddati|date:"d.m.Y" }}{% if m.ochiq %}{% if m.muddati_otgan %} <b style="color:var(--crit)">· muddat o'tgan</b>{% elif m.kun_qoldi is not None %} <span class="sub">· {{ m.kun_qoldi }} kun qoldi</span>{% endif %}{% endif %}{% if m.uzaytirilgan %}<div class="sub">Uzaytirilgan: {{ m.uzaytirish_sababi }}</div>{% endif %}</dd>{% endif %}
+        <dt>Muddat</dt><dd>{% if m.hal_qilingan %}{{ m.muddat_kun }} kunda hal qilindi{% else %}{{ m.muddat_kun }} kundan beri ko'rilmoqda{% endif %}</dd>
+      </dl>
+    </div>
+    {% include "hujjat/_blok.html" %}
+    <div class="panel">
+      <div class="panel-head"><h2>Ko'rib chiqish tarixi</h2></div>
+      <ol class="timeline">
+        {% for h in harakatlar %}
+          <li class="{% if h.yangi_holat %}st{% endif %}">
+            {% if h.yangi_holat %}<b>{{ h.yangi_holat_nomi }}</b>{% else %}<b>{% if not h.muallif %}Tizim{% else %}Izoh{% endif %}</b>{% endif %}
+            <time>{{ h.vaqt|date:"d.m.Y H:i" }} · {% if not h.muallif %}avtomatik{% elif h.muallif.is_xodim %}{{ h.muallif.get_lavozim_display|default:"Ma'mur" }}{% else %}Murojaatchi{% endif %}</time>
+            {% if h.matn and h.matn != "Murojaat yuborildi" %}<div class="quote">{{ h.matn }}</div>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+      <form method="post" class="form" style="margin-top:18px">{% csrf_token %}<input type="hidden" name="amal" value="izoh">
+        {% include "partials/field.html" with f=izoh_form.matn cls="full" %}
+        <div class="form-actions"><button class="btn">Izoh qo'shish</button></div>
+      </form>
+    </div>
+  </div>
+  {% if user.is_xodim and m.muallif_id != user.id %}
+  <div class="stack">
+  {% if m.asosiy_id %}
+    <div class="panel stack">
+      <div><div class="eyebrow">Dublikat</div><h2>Bu murojaat birlashtirilgan</h2></div>
+      <p class="sub">Asosiy murojaat: {% if asosiy_korinadi %}<a href="{{ m.asosiy.get_absolute_url }}"><b>{{ m.asosiy.raqam }}</b> — {{ m.asosiy.sarlavha }}</a>{% else %}<b>{{ m.asosiy.raqam }}</b>{% endif %}. Holat asosiy murojaat orqali boshqariladi va bu yerga avtomatik o'tadi.</p>
+      {% if birlashtira %}<form method="post">{% csrf_token %}<input type="hidden" name="amal" value="ajrat"><button class="btn">Ajratish — alohida ko'rib chiqish</button></form>{% endif %}
+    </div>
+  {% elif xodim_form %}
+  <form method="post" class="panel form" style="grid-template-columns:1fr">{% csrf_token %}<input type="hidden" name="amal" value="xodim">
+    <div><div class="eyebrow">Mahalla yettiligi</div><h2>Murojaatni boshqarish</h2></div>
+    {% include "partials/field.html" with f=xodim_form.holat %}
+    {% include "partials/field.html" with f=xodim_form.ustuvorlik %}
+    {% include "partials/field.html" with f=xodim_form.masul %}
+    {% include "partials/field.html" with f=xodim_form.kichik_masala %}
+    {% include "partials/field.html" with f=xodim_form.xavfli %}
+    {% include "partials/field.html" with f=xodim_form.yuqori_organ %}
+    {% include "partials/field.html" with f=xodim_form.tashqi_raqam %}
+    {% if m.tashqi_yoriqnoma %}<details class="yoriqnoma"><summary>Bu masala qayerga yuboriladi?</summary><ul>{% for k, t in m.tashqi_yoriqnoma %}<li>{{ t }}</li>{% endfor %}</ul></details>{% endif %}
+    {% include "partials/field.html" with f=xodim_form.izoh %}
+    {% if dublikat_soni %}<p class="sub">Holat o'zgarsa, birlashtirilgan {{ dublikat_soni }} ta murojaat ham shu holatga o'tadi va mualliflariga xabar boradi.</p>{% endif %}
+    <div class="form-actions"><button class="btn primary">Saqlash</button></div>
+  </form>
+  {% if uzaytirish_form %}
+  <details class="panel uzaytir">
+    <summary><b>Muddatni uzaytirish</b> <span class="sub">— qo'shimcha o'rganish kerak bo'lsa, bir marta, 1 oygacha</span></summary>
+    <form method="post" class="form" style="grid-template-columns:120px 1fr;margin-top:12px">{% csrf_token %}<input type="hidden" name="amal" value="uzaytir">
+      {% include "partials/field.html" with f=uzaytirish_form.kun %}
+      {% include "partials/field.html" with f=uzaytirish_form.sabab %}
+      <p class="sub full">Qonunga ko'ra murojaatchiga uzaytirish va uning sababi haqida xabar beriladi.</p>
+      <div class="form-actions"><button class="btn">Uzaytirish</button></div>
+    </form>
+  </details>
+  {% endif %}
+  {% endif %}
+  {% if jamoaviy %}
+    <div class="panel stack">
+      <h2>Jamoaviy murojaat — mualliflar bahosi</h2>
+      <p class="sub">Jamoaviy murojaat mualliflar roziligi bilan nazoratdan yechiladi. Kimdir «hal bo'lmadi» desa, murojaat qayta ochiladi.</p>
+      <div class="row" style="gap:8px"><span class="tag" style="background:var(--ok-soft);color:var(--ok)">✓ Tasdiqladi: {{ jamoaviy.hal }}</span><span class="tag">Kutilmoqda: {{ jamoaviy.kutmoqda }}</span>{% if jamoaviy.hal_emas %}<span class="tag mx">✗ Rozi emas: {{ jamoaviy.hal_emas }}</span>{% endif %}<span class="sub">jami {{ jamoaviy.jami }} muallif</span></div>
+    </div>
+  {% endif %}
+  {% if ball and m.ochiq and not m.asosiy_id %}
+    <div class="panel stack">
+      <div class="spread"><h2>Ustuvorlik bali</h2>{% include "partials/ball.html" with b=ball.ball d=ball.daraja n=ball.daraja_nomi %}</div>
+      <div class="ball-qism">
+        <span>Muammo turi</span><span class="bar"><i style="width:{% widthratio ball.qismlar.tur 30 100 %}%"></i></span><span class="mono">{{ ball.qismlar.tur|floatformat:0 }}/30</span>
+        <span>Takrorlanish</span><span class="bar"><i style="width:{% widthratio ball.qismlar.takrorlanish 25 100 %}%"></i></span><span class="mono">{{ ball.qismlar.takrorlanish|floatformat:0 }}/25</span>
+        <span>Ta'sir doirasi</span><span class="bar"><i style="width:{% widthratio ball.qismlar.tasir 20 100 %}%"></i></span><span class="mono">{{ ball.qismlar.tasir|floatformat:0 }}/20</span>
+        <span>Kutish muddati</span><span class="bar"><i style="width:{% widthratio ball.qismlar.kutish 25 100 %}%"></i></span><span class="mono">{{ ball.qismlar.kutish|floatformat:0 }}/25</span>
+      </div>
+      {% if ball.xavf %}<p class="sub" style="color:var(--crit)">Matnda xavf belgisi bor: «{{ ball.xavf }}» — muammo turi bali eng yuqori.</p>{% endif %}
+    </div>
+  {% endif %}
+  {% if dublikatlar %}
+    <div class="panel stack">
+      <h2>Birlashtirilgan murojaatlar · {{ dublikat_soni }}</h2>
+      <ul class="dub-list">{% for d in dublikatlar %}
+        <li><div><a class="t" href="{{ d.get_absolute_url }}">{{ d.raqam }}</a> <span class="sub">{{ d.muallif.fio|default:d.muallif.username }} · {{ d.yaratilgan|date:"d.m.Y" }}</span><div class="sub">{{ d.sarlavha }}</div></div>
+          {% if birlashtira %}<form method="post">{% csrf_token %}<input type="hidden" name="amal" value="ajrat"><input type="hidden" name="bola" value="{{ d.pk }}"><button class="btn sm">Ajratish</button></form>{% endif %}</li>
+      {% endfor %}</ul>
+    </div>
+  {% endif %}
+  {% if oxshash_ruyxat %}
+    <div class="panel stack">
+      <div><h2>O'xshash murojaatlar</h2><p class="sub">Shu masala bo'yicha oxirgi 60 kundagi ochiq murojaatlar. Birlashtirilsa, dublikati ko'prog'i yoki eskirog'i asosiy bo'ladi.</p></div>
+      <ul class="dub-list">{% for b, izoh, x in oxshash_ruyxat %}
+        <li><div><a class="t" href="{{ x.get_absolute_url }}">{{ x.raqam }}</a> <span class="tag dub">{% widthratio b 1 100 %}% · {{ izoh }}</span>
+            <div class="sub">{{ x.sarlavha }} · {{ x.yaratilgan|date:"d.m.Y" }}{% if x.dub_soni %} · +{{ x.dub_soni }} dublikat{% endif %}</div></div>
+          {% if birlashtira %}<form method="post">{% csrf_token %}<input type="hidden" name="amal" value="birlashtir"><input type="hidden" name="boshqa" value="{{ x.pk }}"><button class="btn sm primary">Birlashtirish</button></form>{% endif %}</li>
+      {% endfor %}</ul>
+      {% if not birlashtira %}<p class="sub">Birlashtirishni rais yoki shu murojaatning mas'uli bajaradi.</p>{% endif %}
+    </div>
+  {% endif %}
+  {% if qoshni_ruyxat %}
+    <div class="panel stack">
+      <div><h2>Qo'shni mahallada ham</h2><p class="sub">300 m ichida, chegaradosh mahallada shu muammo bo'yicha murojaat bor — umumiy infratuzilma bo'lishi mumkin. Shu mahalla raisi bilan kelishib ishlang.</p></div>
+      <ul class="dub-list">{% for b, izoh, x in qoshni_ruyxat %}
+        <li><div><b>{{ x.raqam }}</b> <span class="tag dub">{% widthratio b 1 100 %}% · {{ izoh }}</span>
+          <div class="sub">{{ x.mahalla.nomi }} · {{ x.get_kategoriya_display }} · {{ x.get_holat_display }} · {{ x.yaratilgan|date:"d.m.Y" }}</div></div></li>
+      {% endfor %}</ul>
+    </div>
+  {% endif %}
+  </div>
+  {% else %}
+  <div class="stack">
+    <div class="panel"><h2>Keyingi qadamlar</h2>
+      <p class="sub" style="margin-top:8px">{% if m.masul %}{{ m.masul.get_lavozim_display }} murojaatingizni ko'rib chiqib, holatini yangilaydi.{% else %}Mahalla raisi murojaatingizni tegishli a'zoga biriktiradi.{% endif %} Har bir o'zgarish va izoh shu sahifada ko'rinadi.</p>
+      {% if m.birgalikda %}<p class="sub" style="margin-top:8px">Bu masala bo'yicha yakuniy qaror <b>yettilikning birgalikdagi majlisida</b> oddiy ko'pchilik ovozi bilan qabul qilinadi.</p>{% endif %}
+    </div>
+    {% if m.ochiq and m.nazorat_muddati and not m.asosiy_id %}
+    <div class="panel"><h2>Muddat</h2>
+      <p class="sub" style="margin-top:8px">{{ m.get_turi_display }} qonunga ko'ra {% if m.turi == "taklif" %}1 oygacha{% else %}15 kun ichida{% endif %} ko'rib chiqiladi. Nazorat muddati: <b>{{ m.nazorat_muddati|date:"d.m.Y" }}</b>.{% if m.uzaytirilgan %} Muddat uzaytirilgan: {{ m.uzaytirish_sababi }}{% endif %}</p>
+      <p class="sub" style="margin-top:8px">Muddat o'tsa, murojaat avval mahalla raisi, so'ng 3 ish kunidan keyin tuman hokimligi nazoratiga avtomatik o'tadi.</p>
+    </div>
+    {% endif %}
+    {% if m.holat == "rad" or m.muddati_otgan or m.eskalatsiya == 2 %}
+    <div class="notice">Masala mahalla darajasida hal bo'lmagan bo'lsa, <b>tuman (shahar) hokimligi</b>, <b>Xalq qabulxonasi</b> yoki <b>Prezident Virtual qabulxonasi</b>ga murojaat qilishingiz mumkin. Infratuzilma muammolari uchun <b>«Xalq nazorati»</b> platformasi ham bor. Murojaat raqamini ({{ m.raqam }}) ko'rsating.</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

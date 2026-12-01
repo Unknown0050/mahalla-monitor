@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}O'xshash murojaatlar{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:760px">
+  <div><div class="eyebrow"><span class="mono">{{ m.raqam }}</span> · {{ m.get_kategoriya_display }}</div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px)">Shu muammo bo'yicha murojaat allaqachon bor</h1>
+    <p class="sub" style="margin-top:8px">Murojaatingiz qabul qilindi. Yaqin joyda shunga o'xshash murojaat ham ko'rib chiqilmoqda. Unga qo'shilsangiz, yettilik ikkalasini bitta ish sifatida hal qiladi, muammoning ustuvorligi oshadi va hal bo'lganda sizga ham xabar beriladi.</p></div>
+  <form method="post" class="panel stack">{% csrf_token %}
+    <div class="taklif">
+      {% for b, izoh, x in takliflar %}
+      <label><input type="radio" name="asosiy" value="{{ x.pk }}" {% if forloop.first %}checked{% endif %}>
+        <div><b>{{ x.sarlavha }}</b>
+          <div class="sub">{{ izoh|capfirst }} · {{ x.yaratilgan|date:"d.m.Y" }}da yuborilgan · <span class="pill {{ x.holat|holat_cls }}">{{ x.get_holat_display }}</span></div>
+          {% if x.dub_soni %}<div class="sub">Yana {{ x.dub_soni }} kishi qo'shilgan</div>{% endif %}</div></label>
+      {% endfor %}
+      <label><input type="radio" name="asosiy" value="alohida"><div><b>Yo'q, mening muammom boshqa</b><div class="sub">Murojaatingiz alohida ko'rib chiqiladi.</div></div></label>
+    </div>
+    <p class="sub">Boshqa murojaatchilarning ismi, matni va manzili ko'rsatilmaydi.</p>
+    <div class="form-actions"><button class="btn primary">Tasdiqlash</button><a class="btn" href="{{ m.get_absolute_url }}">Keyinroq</a></div>
+  </form>
+</div>
+{% endblock %}

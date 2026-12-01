@@ -1,0 +1,9 @@
+{% with url=request.resolver_match.url_name %}
+<nav class="mon-tabs no-print" aria-label="Monitoring bo'limlari">
+  <a href="{% url 'xarita' %}" class="{% if url == 'xarita' %}on{% endif %}">Xarita</a>
+  <a href="{% url 'pasport' %}" class="{% if url == 'pasport' or url == 'kocha_tahrir' %}on{% endif %}">Infratuzilma pasporti</a>
+  <a href="{% url 'hisobot' %}" class="{% if url == 'hisobot' %}on{% endif %}">Kunlik hisobot</a>
+  <a href="{% url 'statistika' %}" class="{% if url == 'statistika' %}on{% endif %}">Murojaatlar tahlili</a>
+  <a href="{% url 'aholi' %}" class="{% if url == 'aholi' %}on{% endif %}">Aholi</a>
+</nav>
+{% endwith %}

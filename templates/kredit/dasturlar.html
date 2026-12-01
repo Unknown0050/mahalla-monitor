@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}Kredit imkoniyatlari{% endblock %}
+{% block content %}
+<div class="stack">
+<div><div class="eyebrow">{% if not user.is_xodim %}<a href="{% url 'profil' %}#kredit">Profil</a> · {% endif %}Ijtimoiy toifadagi fuqarolar uchun</div><h1>Imtiyozli kredit imkoniyatlari</h1>
+  <p class="sub" style="margin-top:6px;max-width:72ch">«Temir daftar», «Yoshlar daftari» va «Ayollar daftari»dagi hamda kam ta'minlangan oilalar uchun dasturlar. Ariza avval mahalla yettiligida ko'riladi, tavsiya olingach bankka yuboriladi.</p></div>
+<form class="filters" method="get">
+  <select name="maqsad" aria-label="Maqsad"><option value="">Barcha maqsadlar</option>{% for v, l in maqsadlar %}<option value="{{ v }}" {% if maqsad == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  {% if user.is_authenticated and not user.is_xodim %}<label class="check" style="padding:8px 12px"><input type="checkbox" name="faqat_mos" value="1" {% if faqat_mos %}checked{% endif %}> Faqat menga moslari</label>{% endif %}
+  <button class="btn">Ko'rsatish</button>
+</form>
+<div class="cards">
+{% for i in items %}{% with d=i.d %}
+  <a class="credit {% if i.mos %}mos{% endif %}" href="{{ d.get_absolute_url }}">
+    <span class="bank">{{ d.bank }} · {{ d.get_maqsad_display }}</span>
+    <h3>{{ d.nomi }}</h3>
+    <div class="rate"><div><b>{{ d.foiz|floatformat:"-1" }}%</b><span>yillik</span></div><div><b>{{ d.max_summa|som }}</b><span>so'mgacha</span></div><div><b>{{ d.muddat_oy }}</b><span>oy{% if d.imtiyozli_oy %}, {{ d.imtiyozli_oy }} oy imtiyoz{% endif %}</span></div></div>
+    <div class="row">{% for t in d.toifalar %}<span class="tag td">{{ t }}</span>{% endfor %}</div>
+    <span class="sub">Eng ko'p summada asosiy davrda oyiga ≈ {{ i.tolov.1|som }} so'm</span>
+    {% if user.is_authenticated and not user.is_xodim %}<span class="fit {% if i.mos %}ok{% else %}no{% endif %}">{% if i.mos %}✓{% else %}–{% endif %} {{ i.izoh }}</span>{% endif %}
+  </a>
+{% endwith %}{% empty %}<div class="panel sub">Tanlangan shartlarga mos dastur topilmadi.</div>{% endfor %}
+</div>
+<p class="notice">Dastur shartlari tizim ma'muri tomonidan kiritiladi va {{ items.0.d.yangilangan|date:"d.m.Y"|default:"—" }} holatiga ko'rsatilgan. Yakuniy shartlar va qaror bankda belgilanadi; ariza berishdan oldin rasmiy manbani tekshiring.</p>
+</div>
+{% endblock %}

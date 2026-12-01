@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}Kabinet{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread">
+  <div><div class="eyebrow">{{ user.mahalla|default:"Mahalla tanlanmagan" }}</div><h1>Assalomu alaykum, {{ user.first_name|default:user.username }}</h1></div>
+  <a class="btn primary" href="{% url 'murojaat:yangi' %}">+ Murojaat yuborish</a>
+</div>
+{% if not user.rozilik_vaqt %}
+<form method="post" action="{% url 'rozilik' %}" class="notice" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">{% csrf_token %}
+  <span>Murojaatlaringizni ko'rib chiqish uchun shaxsga doir ma'lumotlaringizni qayta ishlashga roziligingiz kerak. <a href="{% url 'maxfiylik' %}">Maxfiylik siyosati</a></span>
+  <button class="btn sm primary">Roziman</button>
+</form>
+{% endif %}
+{% for m in baho_kutmoqda %}
+<div class="notice ok-notice" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+  <span><b>{{ m.raqam }}</b> «{{ m.sarlavha }}» hal qilindi deb belgilandi. Muammo haqiqatan hal bo'ldimi?</span>
+  <a class="btn sm" href="{{ m.get_absolute_url }}">Javob berish</a>
+</div>
+{% endfor %}
+
+{% if not user.mahalla %}
+  <div class="notice">Murojaat yuborish uchun <a href="{% url 'profil' %}">profilingizda</a> mahallangizni tanlang.</div>
+{% endif %}
+
+<div class="kpis">
+  <a class="kpi" href="{% url 'murojaat:mening' %}"><span class="label">Ochiq murojaatlarim</span><span class="val">{{ ochiq }}</span><span class="delta">jami {{ user.murojaatlar.count }} ta</span></a>
+  <a class="kpi" href="{% url 'murojaat:mening' %}"><span class="label">Hal qilingan</span><span class="val">{{ hal_soni }}</span><span class="delta">murojaatlarim</span></a>
+  <a class="kpi" href="{% url 'yettilik' %}"><span class="label">Mahalla yettiligi</span><span class="val">7</span><span class="delta">kimga murojaat qilish kerak →</span></a>
+  <a class="kpi" href="{% url 'hujjat:reyestr' %}"><span class="label">Hujjatlarim</span><span class="val">{{ hujjat_soni }}</span><span class="delta">yuklash va ko'rish</span></a>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2>So'nggi murojaatlarim</h2><a class="sub" href="{% url 'murojaat:mening' %}">Barchasi →</a></div>
+    <div class="feed">
+      {% for m in murojaatlar %}
+        <a href="{{ m.get_absolute_url }}"><span class="t">{{ m.sarlavha }}</span><span class="m"><span class="mono">{{ m.raqam }}</span> · {{ m.get_kategoriya_display }} · {{ m.yaratilgan|date:"d.m.Y" }}</span><span class="pill {{ m.holat|holat_cls }}">{{ m.get_holat_display }}</span></a>
+      {% empty %}<div class="empty">Hali murojaat yubormagansiz. <a href="{% url 'murojaat:yangi' %}">Birinchisini yuboring</a>.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Mahallam yettiligi</h2><a class="sub" href="{% url 'yettilik' %}">Batafsil →</a></div>
+    <div class="feed">
+      {% for x in yettilik %}<a href="{% url 'yettilik' %}#{{ x.lavozim }}"><span class="t">{{ x.get_lavozim_display }}</span><span class="m">{{ x.fio }}{% if x.telefon %} · {{ x.telefon }}{% endif %}</span></a>{% empty %}<p class="sub">Mahallangiz yettiligi hali tizimga kiritilmagan.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

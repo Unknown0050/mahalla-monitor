@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Parolni o'zgartirish{% endblock %}
+{% block content %}
+<div class="auth stack">
+  <div><div class="eyebrow"><a href="{% url 'profil' %}">Profil</a></div><h1>Parolni o'zgartirish</h1></div>
+  <form method="post" class="panel form">{% csrf_token %}
+    {% for f in form %}{% include "partials/field.html" with f=f cls="full" %}{% endfor %}
+    <div class="form-actions"><a class="btn ghost" href="{% url 'profil' %}">Bekor qilish</a><button class="btn primary">Saqlash</button></div>
+  </form>
+</div>
+{% endblock %}

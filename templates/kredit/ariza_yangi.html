@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load mm static %}
+{% block title %}Kredit arizasi{% endblock %}
+{% block content %}
+<div class="stack">
+<div><div class="eyebrow">{{ d.bank }} · {{ d.foiz|floatformat:"-1" }}% yillik</div><h1>{{ d.nomi }}: ariza</h1></div>
+<div class="notice">{{ izoh }} Ariza avval «{{ user.mahalla.nomi }}» mahalla yettiligida ko'riladi, ijobiy xulosa bilan bankka yuboriladi.</div>
+<div class="grid-2">
+  <form method="post" class="panel form" novalidate data-calc data-rate="{{ d.foiz|stringformat:'s' }}" data-grace="{{ d.imtiyozli_oy }}">{% csrf_token %}
+    {% include "partials/nonfield.html" %}
+    {% include "partials/field.html" with f=form.summa %}
+    {% include "partials/field.html" with f=form.muddat_oy %}
+    {% include "partials/field.html" with f=form.ish_orni %}
+    <div></div>
+    {% include "partials/field.html" with f=form.loyiha cls="full" %}
+    <div class="full calc">{% include "kredit/_calc_out.html" %}</div>
+    <div class="full">{% include "partials/field.html" with f=form.rozilik %}</div>
+    <div class="form-actions"><a class="btn ghost" href="{{ d.get_absolute_url }}">Bekor qilish</a><button class="btn primary">Arizani yuborish</button></div>
+  </form>
+  <div class="panel stack">
+    <h2>Arizachi</h2>
+    <dl class="dl">
+      <dt>F.I.Sh.</dt><dd>{{ user.fio }}</dd>
+      <dt>Mahalla</dt><dd>{{ user.mahalla }}</dd>
+      <dt>Ijtimoiy holat</dt><dd>{% for t in user.toifalar %}<span class="tag td">{{ t }}</span> {% endfor %}</dd>
+      <dt>Telefon</dt><dd>{{ user.telefon|default:"—" }}</dd>
+    </dl>
+    {% if d.hujjatlar_royxati %}<div><h3>Tayyorlab qo'ying</h3><ul class="docs" style="margin-top:8px">{% for h in d.hujjatlar_royxati %}<li>{{ h }}</li>{% endfor %}</ul></div>{% endif %}
+  </div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'mahalla/kalkulyator.js' %}?v=3"></script>{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}Bosh sahifa{% endblock %}
+{% block hero %}
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow" style="color:var(--saffron)">Mahalla — muammolarni hal etishning birinchi bo'g'ini</div>
+    <h1 style="margin-top:10px">Muammoingizni yozing, mahalla yettiligi ko'rib chiqadi</h1>
+    <p class="lead">Ko'chadagi yo'l, suv, elektr yoki gaz muammosi, moddiy yordam yoki ish masalasi bo'lsa, murojaat yuboring va uning holatini kuzating. Murojaat masalaga qarab mahalla yettiligining tegishli a'zosiga avtomatik yo'naltiriladi.</p>
+    <div class="row">
+      {% if user.is_authenticated %}
+        <a class="btn saffron" href="{% url 'kabinet' %}">Kabinetga o'tish</a>
+      {% else %}
+        <a class="btn saffron" href="{% url 'royxat' %}">Ro'yxatdan o'tish</a>
+        <a class="btn" href="{% url 'login' %}">Kirish</a>
+      {% endif %}
+      <a class="btn" href="{% url 'yettilik' %}">Kimga murojaat qilaman?</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-stats">
+      <div><div class="n">{{ masala_soni }}</div><div class="l">turdagi masala bo'yicha murojaat</div></div>
+      <div><div class="n">24/7</div><div class="l">onlayn murojaat va holatni kuzatish</div></div>
+      <div><div class="n">{{ mahalla_soni }}</div><div class="l">mahalla tizimga ulangan</div></div>
+      <div><div class="n">7</div><div class="l">a'zoli mahalla yettiligi</div></div>
+    </div>
+  </div>
+</div></section>
+{% endblock %}
+{% block content %}
+<div class="section-title" style="margin-top:0"><h2>Qanday ishlaydi</h2></div>
+<div class="steps">
+  <div class="step"><h3>Ro'yxatdan o'ting</h3><p class="sub">Ism, telefon va mahallangizni kiriting.</p></div>
+  <div class="step"><h3>Murojaat yuboring</h3><p class="sub">Infratuzilma yoki ijtimoiy muammoni yozing, rasm ilova qiling.</p></div>
+  <div class="step"><h3>Holatini kuzating</h3><p class="sub">Mas'ul xodim, har bir bosqich va izohlar kabinetingizda ko'rinadi.</p></div>
+  <div class="step"><h3>Natijani oling</h3><p class="sub">Mahallada hal bo'lmasa, murojaat tuman hokimligi yoki Xalq qabulxonasiga yuboriladi.</p></div>
+</div>
+
+<div class="section-title"><div><h2>Kimga murojaat qilaman?</h2><p class="sub" style="margin-top:4px">Mahalla yettiligining har bir a'zosi o'z masalalari bilan shug'ullanadi. Tizim murojaatingizni avtomatik ravishda kerakli a'zoga yo'naltiradi.</p></div><a href="{% url 'yettilik' %}">Batafsil →</a></div>
+<div class="home-roles">
+  {% for r in rollar %}<a href="{% url 'yettilik' %}#{{ r.key }}"><span class="role-ico ri-{{ r.key }}" aria-hidden="true">{% include "partials/rol_ico.html" with r=r.key %}</span><b>{{ r.nomi }}</b><span class="sub">{{ r.qisqa }}</span></a>{% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Tahlil{% endblock %}
+{% block content %}
+<div class="stack">
+{% include "partials/monitoring_tabs.html" %}
+<div><div class="eyebrow">Tahliliy hisobot · {% if user.is_admin %}barcha mahallalar{% else %}{{ user.mahalla }}{% endif %}</div><h1>Murojaatlar tahlili</h1></div>
+
+<div class="stat-hero">
+  <div class="sk"><div class="sk-top"><span class="label">Jami murojaatlar</span><span class="chip a"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span></div>
+    <span class="val">{{ jami_n }}</span><span class="sk-foot">Infratuzilma <b>{{ chart.yonalish.infra }}</b> · boshqa masalalar <b>{{ chart.yonalish.ijtimoiy }}</b></span></div>
+  <div class="sk"><div class="sk-top"><span class="label">So'nggi 4 hafta</span><span class="chip s"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span></div>
+    <span class="val">{{ keldi_4 }}</span><span class="sk-foot">oldingi 4 haftaga nisbatan <b style="color:var({% if farq > 0 %}--crit{% else %}--ok{% endif %})">{% if farq > 0 %}+{% endif %}{{ farq }}</b></span></div>
+  <div class="sk"><div class="sk-top"><div><span class="label">Hal qilinganlar</span><div class="val" style="margin-top:10px">{{ hal_pct }}%</div></div>{% include "partials/ring.html" with pct=hal_pct color="--ok" %}</div>
+    <span class="sk-foot">hozir ochiq: <b>{{ ochiq_n }}</b></span></div>
+  <div class="sk"><div class="sk-top"><span class="label">O'rtacha hal qilish</span><span class="chip g"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+    <span class="val">{{ ortacha_kun|default:"—" }}<small style="font-family:var(--f-body);font-size:14px;color:var(--muted);font-weight:500"> kun</small></span><span class="sk-foot">so'nggi 30 kun bo'yicha</span></div>
+</div>
+
+<div class="grid-2">
+  <div class="panel"><div class="panel-head"><div><h2>12 haftalik dinamika</h2><span class="sub">kelib tushgan va hal qilingan murojaatlar</span></div></div>
+    <div class="chart-box"><canvas id="haftaChart" aria-label="Haftalik dinamika"></canvas></div></div>
+  <div class="panel"><div class="panel-head"><div><h2>Holat bo'yicha</h2><span class="sub">barcha murojaatlar</span></div></div>
+    <div class="chart-box"><canvas id="holatChart" aria-label="Holat bo'yicha taqsimot"></canvas></div></div>
+</div>
+
+<div class="panel"><div class="panel-head"><div><h2>Yettilik a'zolari bo'yicha</h2><span class="sub">yo'naltirilgan murojaatlar · birgalikdagi qaror talab qilgan {{ birgalikda_n }} ta · yuqori organga yuborilgan {{ yuqori_n }} ta</span></div><a class="sub" href="{% url 'kpi' %}">KPI →</a></div>
+  <div class="chart-box"><canvas id="azoChart" aria-label="Yettilik a'zolari bo'yicha murojaatlar"></canvas></div></div>
+
+<div class="grid-2e">
+  <div class="panel"><div class="panel-head"><div><h2>Masalalar bo'yicha</h2><span class="sub">ochiq va hal qilingan</span></div></div>
+    <div class="chart-box tall"><canvas id="katChart" aria-label="Toifalar bo'yicha murojaatlar"></canvas></div></div>
+  <div class="panel"><div class="panel-head"><div><h2>O'rtacha hal qilish muddati</h2><span class="sub">kun, toifalar bo'yicha</span></div></div>
+    <div class="chart-box tall"><canvas id="kunChart" aria-label="O'rtacha hal qilish muddati"></canvas></div></div>
+</div>
+
+{% if user.is_admin %}
+<div class="panel"><div class="panel-head"><div><h2>Mahallalar reytingi</h2><span class="sub">ochiq va shoshilinch murojaatlar</span></div></div>
+  <div class="chart-box"><canvas id="reytingChart" aria-label="Mahallalar reytingi"></canvas></div></div>
+{% endif %}
+
+<div class="grid-2e">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Masala</th><th class="num">Jami</th><th class="num">Ochiq</th><th class="num">Hal</th><th class="num">O'rt. kun</th></tr></thead>
+    <tbody>{% for k in kat %}<tr><td>{{ k.nomi }}</td><td class="num mono">{{ k.jami }}</td><td class="num mono">{{ k.ochiq }}</td><td class="num mono">{{ k.hal }}</td><td class="num mono">{{ k.kun|default:"—" }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">Ma'lumot yo'q</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="panel"><div class="panel-head"><h2>Kredit arizalari holati</h2></div>
+    <div class="legend-rows">{% for a in ariza_holat %}<div><span class="pill {% if a.key == 'berildi' %}st-hal{% elif a.key == 'rad' %}st-rad{% elif a.key == 'mahallada' %}st-korib{% elif a.key == 'yuborildi' %}st-yangi{% else %}st-bajar{% endif %}">{{ a.nomi }}</span><b class="mono">{{ a.n }}</b></div>{% endfor %}</div></div>
+</div>
+</div>
+{{ chart|json_script:"tahlil-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'mahalla/chart.umd.min.js' %}"></script>
+<script src="{% static 'mahalla/charts.js' %}?v=6"></script>
+<script>
+(function(){
+  if(!window.Chart) return;
+  const D = MM.data("tahlil-data"), noGrid = {grid:{display:false}, border:{display:false}};
+  const yGrid = {beginAtZero:true, ticks:{precision:0}, grid:{color:MM.alpha("#888888",.15)}, border:{display:false}};
+  const grad = (p, col) => c => {const a=c.chart.chartArea; if(!a) return MM.alpha(col,.1); const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,MM.alpha(col,.3)); g.addColorStop(1,MM.alpha(col,0)); return g;};
+
+  MM.chart("haftaChart", p => ({type:"line", data:{labels:D.hafta.labels, datasets:[
+      {label:"Kelib tushgan", data:D.hafta.keldi, borderColor:p.saffron, backgroundColor:grad(p,p.saffron), fill:true, tension:.35, borderWidth:2.5, pointRadius:0, pointHoverRadius:5},
+      {label:"Hal qilingan", data:D.hafta.hal, borderColor:p.ok, backgroundColor:grad(p,p.ok), fill:true, tension:.35, borderWidth:2.5, pointRadius:0, pointHoverRadius:5}]},
+    options:{maintainAspectRatio:false, interaction:{mode:"index", intersect:false}, plugins:{legend:{position:"bottom"}}, scales:{x:noGrid, y:yGrid}}}));
+
+  const holatRang = p => ({yangi:p.info, korib:p.saffron, bajar:p.c4, hal:p.ok, rad:p.crit});
+  const total = D.holat.data.reduce((a,b)=>a+b,0);
+  MM.chart("holatChart", p => ({type:"doughnut", data:{labels:D.holat.labels, datasets:[{data:D.holat.data, backgroundColor:D.holat.keys.map(k=>holatRang(p)[k]), borderColor:p.surface, borderWidth:3, borderRadius:4, hoverOffset:8}]},
+    options:{maintainAspectRatio:false, cutout:"68%", plugins:{legend:{position:"bottom"}}}, plugins:[MM.centerText(String(total), "murojaat")]}));
+
+  MM.chart("katChart", p => ({type:"bar", data:{labels:D.kat.labels, datasets:[
+      {label:"Ochiq", data:D.kat.ochiq, backgroundColor:p.saffron, borderRadius:4},
+      {label:"Hal qilingan", data:D.kat.hal, backgroundColor:MM.alpha(p.ok,.75), borderRadius:4}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, interaction:{mode:"index", intersect:false}, plugins:{legend:{position:"bottom"}},
+      scales:{x:{stacked:true, ...yGrid}, y:{stacked:true, ...noGrid}}}}));
+
+  MM.chart("kunChart", p => { const mx = Math.max(...D.kat.kun, 1); return {type:"bar", data:{labels:D.kat.labels, datasets:[{label:"O'rtacha kun", data:D.kat.kun,
+      backgroundColor:D.kat.kun.map(v=>v>=mx*.66?p.crit:v>=mx*.33?p.saffron:p.c3), borderRadius:6, barPercentage:.7}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>`${c.raw} kun`}}}, scales:{x:{...yGrid, ticks:{}}, y:noGrid}}};});
+
+  MM.chart("azoChart", p => ({type:"bar", data:{labels:D.azo.labels, datasets:[
+      {label:"Ochiq", data:D.azo.ochiq, backgroundColor:p.saffron, borderRadius:5, barPercentage:.6},
+      {label:"Hal qilingan", data:D.azo.hal, backgroundColor:MM.alpha(p.ok,.75), borderRadius:5, barPercentage:.6}]},
+    options:{maintainAspectRatio:false, interaction:{mode:"index", intersect:false}, plugins:{legend:{position:"bottom"}},
+      scales:{x:{stacked:true, ...noGrid}, y:{stacked:true, ...yGrid}}}}));
+
+  if (document.getElementById("reytingChart")) MM.chart("reytingChart", p => ({type:"bar", data:{labels:D.reyting.labels, datasets:[
+      {label:"Ochiq", data:D.reyting.ochiq, backgroundColor:p.accent, borderRadius:5, barPercentage:.6},
+      {label:"Shoshilinch", data:D.reyting.shosh, backgroundColor:p.crit, borderRadius:5, barPercentage:.6}]},
+    options:{maintainAspectRatio:false, interaction:{mode:"index", intersect:false}, plugins:{legend:{position:"bottom"}}, scales:{x:noGrid, y:yGrid}}}));
+})();
+</script>
+{% endblock %}

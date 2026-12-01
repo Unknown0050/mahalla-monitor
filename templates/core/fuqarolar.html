@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Fuqarolar{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread"><div><div class="eyebrow">Ijtimoiy holat reyestri</div><h1>Fuqarolar</h1>
+<p class="sub" style="margin-top:6px;max-width:72ch">«Temir daftar», «Yoshlar daftari», «Ayollar daftari» davlat ro'yxati asosida belgilanadi; fuqaro o'zi belgilay olmaydi. Yettilik a'zosi fuqaro kartochkasida taklif kiritadi, mahalla raisi o'z tavsiyasi bilan yoki yettilik kelishuvi bilan qaror qiladi.</p></div>
+<a class="btn {% if kut_jami %}primary{% endif %}" href="{% url 'daftar' %}">Daftar takliflari{% if kut_jami %} · {{ kut_jami }}{% endif %}</a></div>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Familiya, ism, telefon yoki manzil" aria-label="Qidirish">
+  <select name="toifa" aria-label="Toifa"><option value="">Barcha toifalar</option>
+    <option value="temir_daftar" {% if toifa == "temir_daftar" %}selected{% endif %}>Temir daftar</option>
+    <option value="yoshlar_daftari" {% if toifa == "yoshlar_daftari" %}selected{% endif %}>Yoshlar daftari</option>
+    <option value="ayollar_daftari" {% if toifa == "ayollar_daftari" %}selected{% endif %}>Ayollar daftari</option>
+    <option value="kam_taminlangan" {% if toifa == "kam_taminlangan" %}selected{% endif %}>Kam ta'minlangan</option></select>
+  <select name="holat" aria-label="Holat"><option value="">Barchasi</option>
+    <option value="kutmoqda" {% if holat == "kutmoqda" %}selected{% endif %}>Daftar taklifi qaror kutmoqda</option>
+    <option value="daftarsiz" {% if holat == "daftarsiz" %}selected{% endif %}>Daftarlarda turmaydiganlar</option></select>
+  <button class="btn">Saralash</button>
+</form>
+<div class="table-wrap"><table>
+  <thead><tr><th>F.I.Sh.</th><th>Manzil</th><th>Telefon</th><th>Daftarlar</th><th class="num">Murojaat</th><th class="num">Ariza</th><th>Taklif</th></tr></thead>
+  <tbody>
+  {% for f in fuqarolar %}
+    <tr>
+      <td><a class="t" href="{% url 'fuqaro' f.pk %}">{{ f.fio|default:f.username }}</a>{% if f.telegram.bot_orqali %} <span class="tag" title="Telegram botda ro'yxatdan o'tgan: raqami Telegram tomonidan tasdiqlangan, saytga kirish huquqi yo'q">Telegram</span>{% endif %}{% if user.is_admin %}<div class="sub">{{ f.mahalla.nomi }}</div>{% endif %}{% if f.oila_azolari %}<div class="sub">Oila: {{ f.oila_azolari }} kishi</div>{% endif %}</td>
+      <td class="sub">{{ f.manzil|default:"—" }}</td>
+      <td class="mono">{{ f.telefon|default:"—" }}</td>
+      <td>{% for t in f.toifalar %}<span class="tag td">{{ t }}</span> {% empty %}<span class="sub">—</span>{% endfor %}</td>
+      <td class="num mono">{{ f.murojaat_soni }}</td>
+      <td class="num mono">{{ f.ariza_soni }}</td>
+      <td>{% if f.kutilayotgan %}<a class="tag td" href="{% url 'fuqaro' f.pk %}#daftar">{{ f.kutilayotgan }} ta qaror kutmoqda</a>{% else %}<a class="sub" href="{% url 'fuqaro' f.pk %}#daftar">Taklif kiritish</a>{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="empty">Shartlarga mos fuqaro topilmadi.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+</div>
+{% endblock %}

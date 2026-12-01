@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}{{ a.raqam }}{% endblock %}
+{% block content %}
+<div class="stack">
+<div><div class="eyebrow"><span class="mono">{{ a.raqam }}</span> · {{ a.dastur.bank }}</div><h1>{{ a.dastur.nomi }}</h1>
+  <div class="row" style="margin-top:10px"><span class="pill {{ a.holat|holat_cls }}">{{ a.get_holat_display }}</span></div>
+  <div style="max-width:420px">{% include "kredit/_progress.html" %}<div class="sub" style="display:flex;justify-content:space-between;margin-top:4px"><span>Yuborildi</span><span>Mahalla</span><span>Tavsiya</span><span>Bank</span><span>Ajratildi</span></div></div></div>
+<div class="grid-2">
+  <div class="stack">
+    <div class="panel stack">
+      <dl class="dl">
+        <dt>Arizachi</dt><dd>{% if user.is_xodim %}<a href="{% url 'fuqaro' a.fuqaro_id %}">{{ a.fuqaro.fio }}</a>{% else %}{{ a.fuqaro.fio }}{% endif %}{% for t in a.fuqaro.toifalar %} <span class="tag td">{{ t }}</span>{% endfor %}</dd>
+        <dt>Mahalla</dt><dd>{{ a.fuqaro.mahalla }}</dd>
+        {% if user.is_xodim %}<dt>Telefon</dt><dd class="mono">{{ a.fuqaro.telefon|default:"—" }}</dd><dt>Oila a'zolari</dt><dd>{{ a.fuqaro.oila_azolari|default:"—" }}</dd>{% endif %}
+        <dt>Summa</dt><dd><b>{{ a.summa|som }} so'm</b>, {{ a.muddat_oy }} oy, {{ a.dastur.foiz|floatformat:"-2" }}% yillik</dd>
+        <dt>Oylik to'lov</dt><dd>{% if a.dastur.imtiyozli_oy %}imtiyozli davrda {{ tolov.0|som }}, keyin {% endif %}{{ tolov.1|som }} so'm (taxminan)</dd>
+        <dt>Jami qaytariladi</dt><dd>{{ tolov.2|som }} so'm</dd>
+        <dt>Ish o'rinlari</dt><dd>{{ a.ish_orni }}</dd>
+      </dl>
+      <div><h3>Loyiha</h3><p class="text" style="margin-top:6px">{{ a.loyiha }}</p></div>
+      {% if a.yettilik_xulosasi %}<div><h3>Mahalla yettiligi xulosasi</h3><div class="quote">{{ a.yettilik_xulosasi }}</div>{% if a.korib_chiqdi %}<div class="sub" style="margin-top:4px">{{ a.korib_chiqdi.get_lavozim_display }}: {{ a.korib_chiqdi.fio }}</div>{% endif %}</div>{% endif %}
+    </div>
+    {% include "hujjat/_blok.html" %}
+    <div class="panel"><div class="panel-head"><h2>Tarix</h2></div>
+      <ol class="timeline">{% for h in harakatlar %}<li class="{% if h.yangi_holat %}st{% endif %}"><b>{{ h.yangi_holat_nomi|default:"Izoh" }}</b><time>{{ h.vaqt|date:"d.m.Y H:i" }}</time>{% if h.matn and h.matn != "Ariza yuborildi" %}<div class="quote">{{ h.matn }}</div>{% endif %}</li>{% endfor %}</ol></div>
+  </div>
+  {% if form %}
+  <form method="post" class="panel form" style="grid-template-columns:1fr">{% csrf_token %}
+    <div><div class="eyebrow">Mahalla yettiligi</div><h2>Arizani ko'rib chiqish</h2><p class="sub" style="margin-top:6px">Ijtimoiy yordam va subsidiyalar bo'yicha qaror yettilik majlisida oddiy ko'pchilik ovozi bilan qabul qilinadi (kvorum: kamida 5 a'zo).</p></div>
+    {% include "partials/field.html" with f=form.holat %}
+    {% include "partials/field.html" with f=form.yettilik_xulosasi %}
+    <div class="form-actions"><button class="btn primary">Saqlash</button></div>
+  </form>
+  {% else %}
+  <div class="panel"><h2>Bosqichlar</h2><ol class="docs" style="margin-top:10px"><li>Mahalla yettiligi arizani va oilangiz ahvolini o'rganadi.</li><li>Yettilik majlisida tavsiya beriladi.</li><li>Ariza tavsiya bilan bankka yuboriladi.</li><li>Bank yakuniy qaror qabul qiladi va shartnoma tuzadi.</li></ol></div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

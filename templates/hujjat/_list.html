@@ -1,0 +1,17 @@
+<div class="docs-list">
+{% for h in hujjatlar %}
+  <div class="doc">
+    <span class="ext {{ h.ext }}">{{ h.ext|upper }}</span>
+    <div style="min-width:0">
+      <a class="t" href="{% url 'hujjat:yuklab' h.pk %}" target="_blank" rel="noopener">{{ h.nomi }}</a>
+      <div class="m">{{ h.get_tur_display }} · {{ h.hajm_matn }} · {{ h.yaratilgan|date:"d.m.Y H:i" }}{% if show_bogliq %} · {{ h.bogliq }}{% if h.fuqaro and user.is_xodim %}: <a href="{% url 'fuqaro' h.fuqaro_id %}">{{ h.fuqaro.fio }}</a>{% endif %}{% endif %}
+        · {% if h.yuklagan.is_xodim %}{{ h.yuklagan.get_lavozim_display|default:"Ma'mur" }}{% elif h.yuklagan_id == user.id %}siz{% else %}fuqaro{% endif %}{% if h.ichki %} · <span class="tag">ichki</span>{% endif %}</div>
+      {% if h.izoh %}<div class="m">{{ h.izoh }}</div>{% endif %}
+    </div>
+    <div class="row" style="gap:6px">
+      <a class="btn sm ghost" href="{% url 'hujjat:yuklab' h.pk %}?yuklab=1" title="Yuklab olish">↓</a>
+      {% if h.pk in user_can_delete %}<form method="post" action="{% url 'hujjat:ochirish' h.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn sm ghost" title="O'chirish" aria-label="O'chirish">×</button></form>{% endif %}
+    </div>
+  </div>
+{% empty %}<p class="sub">{{ empty_text|default:"Hali hujjat yuklanmagan." }}</p>{% endfor %}
+</div>

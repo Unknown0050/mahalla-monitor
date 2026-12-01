@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Murojaatlar xaritasi{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'mahalla/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<div class="stack">
+{% include "partials/monitoring_tabs.html" %}
+<div><div class="eyebrow">Monitoring · {% if user.is_admin %}barcha mahallalar{% else %}{{ user.mahalla }}{% endif %}</div><h1>Murojaatlar xaritasi</h1>
+  <p class="sub" style="margin-top:6px;max-width:78ch">Muammolar qayerda to'planayotganini ko'rsatadi. Rang — ustuvorlik darajasi. Joylashuvi yuborilmagan murojaatlar ko'cha nuqtasida (taxminiy) ko'rsatiladi. Maxfiy murojaatlar xaritaga chiqmaydi.</p></div>
+<div class="panel stack">
+  <div class="xarita-tool">
+    <select id="fHolat" aria-label="Holat"><option value="ochiq">Ochiq murojaatlar</option><option value="hal">Hal qilinganlar</option><option value="hammasi">Hammasi</option></select>
+    <select id="fKat" aria-label="Masala"><option value="">Barcha masalalar</option>{% for k, n in kategoriyalar %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
+    <select id="fKun" aria-label="Davr"><option value="">Butun davr</option><option value="30">Oxirgi 30 kun</option><option value="90" selected>Oxirgi 90 kun</option><option value="365">Oxirgi yil</option></select>
+    <select id="fRejim" aria-label="Ko'rinish"><option value="nuqta">Nuqtalar</option><option value="issiq">Issiqlik xaritasi</option></select>
+    <span class="sub" id="soni"></span>
+  </div>
+  <div id="xarita" role="application" aria-label="Murojaatlar xaritasi"></div>
+  <div class="legend"><span><i style="background:#c62828"></i>Favqulodda</span><span><i style="background:#ef6c00"></i>Yuqori</span><span><i style="background:#f2b705"></i>O'rta</span><span><i style="background:#7a8699"></i>Past</span><span><i style="background:#2e7d32"></i>Hal qilingan</span><span><i style="background:transparent;border:2px dashed #555"></i>Taxminiy joy</span></div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}
+<script src="{% static 'mahalla/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'mahalla/leaflet/leaflet-heat.js' %}"></script>
+<script>
+(function () {
+  var RANG = {favqulodda: "#c62828", yuqori: "#ef6c00", orta: "#f2b705", past: "#7a8699"};
+  var map = L.map("xarita", {scrollWheelZoom: false}).setView({{ markaz|safe }}, 14);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: "&copy; OpenStreetMap hissadorlari"
+  }).addTo(map);
+  var qatlam = L.layerGroup().addTo(map), issiq = null;
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+  function yukla() {
+    var p = new URLSearchParams({holat: fHolat.value, kategoriya: fKat.value, kun: fKun.value});
+    fetch("{% url 'xarita_data' %}?" + p, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (d) {
+      qatlam.clearLayers();
+      if (issiq) { map.removeLayer(issiq); issiq = null; }
+      var ms = d.murojaatlar, nuqtalar = [];
+      document.getElementById("soni").textContent = ms.length + " ta murojaat";
+      ms.forEach(function (m) {
+        nuqtalar.push([m.lat, m.lon, Math.max(0.3, m.ball / 100)]);
+        if (fRejim.value !== "nuqta") return;
+        var rang = m.holat === "hal" ? "#2e7d32" : (RANG[m.daraja] || "#7a8699");
+        var c = L.circleMarker([m.lat, m.lon], {radius: 7 + Math.min(m.dub, 5) * 2, color: m.taxminiy ? "#555" : "#fff",
+          weight: 2, dashArray: m.taxminiy ? "3 3" : null, fillColor: rang, fillOpacity: 0.9});
+        c.bindPopup("<b>" + esc(m.raqam) + "</b> · " + esc(m.masala) + "<br>" + esc(m.sarlavha) +
+          "<br><span>" + esc(m.holat_nomi) + (m.holat !== "hal" ? " · ball " + m.ball : "") + (m.otgan ? " · <b style='color:#c62828'>muddat o'tgan</b>" : "") +
+          (m.dub ? " · +" + m.dub + " dublikat" : "") + (m.taxminiy ? "<br><i>Joy ko'cha bo'yicha taxminiy</i>" : "") +
+          "</span><br><a href='" + m.url + "'>Ochish →</a>");
+        qatlam.addLayer(c);
+      });
+      if (fRejim.value === "issiq" && nuqtalar.length) {
+        issiq = L.heatLayer(nuqtalar, {radius: 28, blur: 22, maxZoom: 17}).addTo(map);
+      }
+      if (nuqtalar.length) { map.fitBounds(L.latLngBounds(nuqtalar.map(function (n) { return [n[0], n[1]]; })).pad(0.15), {maxZoom: 16}); }
+    });
+  }
+  var fHolat = document.getElementById("fHolat"), fKat = document.getElementById("fKat"), fKun = document.getElementById("fKun"), fRejim = document.getElementById("fRejim");
+  [fHolat, fKat, fKun, fRejim].forEach(function (el) { el.addEventListener("change", yukla); });
+  map.on("click", function () { map.scrollWheelZoom.enable(); });
+  yukla();
+})();
+</script>{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Ikki bosqichli kirishni sozlash{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:720px">
+  <div><div class="eyebrow">Xavfsizlik</div>
+    <h1>{% if qayta %}Ilovani yangi telefonga ulash{% else %}Autentifikator ilovasini ulash{% endif %}</h1>
+    {% if majburiy %}
+    <div class="status-box warn" style="margin-top:10px"><b>Majburiy qadam</b><span>Siz fuqarolarning shaxsiy ma'lumotlari bilan ishlaysiz. Ikkinchi parol qo'ymaguningizcha yoki ilovani ulamaguningizcha tizimning boshqa sahifalari ochilmaydi. Oddiyroq yo'l — <a href="{% url 'ikkinchi_parol' %}">ikkinchi parol qo'yish</a>.</span></div>
+    {% endif %}
+    <p class="sub" style="margin-top:8px">Ixtiyoriy qo'shimcha himoya. Ikkinchi parol ham qo'yilgan bo'lsa, kirishda ikkalasi so'raladi. Parolingiz begona odamga ma'lum bo'lib qolsa ham, telefoningizdagi ilova kodisiz hisobingizga kira olmaydi. Kod faqat telefoningizda hosil bo'ladi, internetsiz ishlaydi va hech qayerga yuborilmaydi.</p></div>
+
+  <div class="panel stack">
+    <h2>1. Ilovani o'rnating</h2>
+    <p class="sub">Telefoningizga bepul autentifikator ilovasini o'rnating: <b>Google Authenticator</b>, <b>Microsoft Authenticator</b>, <b>Aegis</b> (Android) yoki <b>FreeOTP</b>. Ulardan birortasi allaqachon bo'lsa — o'shani ishlating.</p>
+  </div>
+
+  <div class="panel stack">
+    <h2>2. QR-kodni skanerlang</h2>
+    <div class="row" style="gap:20px;flex-wrap:wrap;align-items:center">
+      <div class="totp-qr" aria-label="QR-kod">{{ qr|safe }}</div>
+      <div class="stack" style="gap:6px;min-width:220px;flex:1">
+        <p class="sub">Ilovada «+» → «QR-kodni skanerlash». Skanerlay olmasangiz, «Kalitni kiritish» ni tanlab, quyidagi kalitni yozing:</p>
+        <code class="totp-kalit">{{ kalit }}</code>
+        <p class="sub">Kalitni hech kimga ko'rsatmang va suratga olib yubormang.</p>
+      </div>
+    </div>
+  </div>
+
+  <form method="post" class="panel form" autocomplete="off">{% csrf_token %}
+    <h2 class="full">3. Ilovadagi kodni kiriting</h2>
+    <div class="field">
+      <label for="id_kod">6 xonali kod</label>
+      <input id="id_kod" name="kod" class="kod-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="••••••" required>
+    </div>
+    {% if parol_sora %}
+    <div class="field"><label for="id_parol">Asosiy parolingiz</label><input id="id_parol" type="password" name="parol" autocomplete="current-password" required></div>
+    {% endif %}
+    <div class="form-actions"><button class="btn primary">Tasdiqlash va zaxira kodlarni olish</button>
+      {% if majburiy %}<a class="btn ghost" href="{% url 'logout' %}" onclick="event.preventDefault();document.getElementById('chiqish-forma').submit()">Chiqish</a>{% else %}<a class="btn ghost" href="{% url 'profil' %}#xavfsizlik">Bekor qilish</a>{% endif %}</div>
+  </form>
+  {% if majburiy %}<form id="chiqish-forma" method="post" action="{% url 'logout' %}" hidden>{% csrf_token %}</form>{% endif %}
+</div>
+{% endblock %}

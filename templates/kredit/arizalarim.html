@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}Kredit arizalarim{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread"><div><div class="eyebrow"><a href="{% url 'profil' %}#kredit">Profil</a></div><h1>Kredit arizalarim</h1></div><a class="btn" href="{% url 'kredit:dasturlar' %}">Dasturlarni ko'rish</a></div>
+<div class="cards">{% for a in arizalar %}
+  <a class="credit" href="{{ a.get_absolute_url }}"><span class="bank"><span class="mono">{{ a.raqam }}</span> · {{ a.yaratilgan|date:"d.m.Y" }}</span><h3>{{ a.dastur.nomi }}</h3>
+    <div class="rate"><div><b>{{ a.summa|som }}</b><span>so'm</span></div><div><b>{{ a.muddat_oy }}</b><span>oy</span></div></div>
+    <span class="pill {{ a.holat|holat_cls }}" style="align-self:flex-start">{{ a.get_holat_display }}</span>{% include "kredit/_progress.html" %}</a>
+{% empty %}<div class="panel sub">Hali ariza bermagansiz. <a href="{% url 'kredit:dasturlar' %}?faqat_mos=1">Sizga mos dasturlarni ko'ring</a>.</div>{% endfor %}</div>
+</div>
+{% endblock %}

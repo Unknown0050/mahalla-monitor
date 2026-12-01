@@ -1,0 +1,7 @@
+{% with h=a.holat %}<div class="progress" aria-label="Ariza bosqichi: {{ a.get_holat_display }}">
+  <span class="{% if h == 'rad' %}rad{% else %}on{% endif %}"></span>
+  <span class="{% if h == 'rad' %}rad{% elif h != 'yuborildi' %}on{% endif %}"></span>
+  <span class="{% if h == 'tavsiya' or h == 'bankda' or h == 'berildi' %}on{% endif %}"></span>
+  <span class="{% if h == 'bankda' or h == 'berildi' %}on{% endif %}"></span>
+  <span class="{% if h == 'berildi' %}on{% endif %}"></span>
+</div>{% endwith %}

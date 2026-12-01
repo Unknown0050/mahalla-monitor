@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}O'xshash murojaatlar{% endblock %}
+{% block content %}
+<div class="stack">
+  <div class="spread"><div><div class="eyebrow">Dublikatlar</div><h1>O'xshash murojaatlar</h1>
+    <p class="sub" style="margin-top:6px">Oxirgi {{ kun }} kundagi ochiq, hali birlashtirilmagan murojaatlar. Masala bir xil (yoki yaqin), matni o'xshash va joyi yaqin bo'lsa ({{ chegara }}%+), guruhga tushadi. Xavfli murojaat oddiy murojaat bilan guruhlanmaydi. Har bir qaroringiz («Birlashtirish» yoki «Dublikat emas») algoritmni baholash uchun saqlanadi.</p></div>
+    <a class="btn" href="{% url 'murojaat:boshqaruv' %}">← Murojaatlar</a></div>
+  {% for g in guruhlar %}
+  <form method="post" class="panel guruh">{% csrf_token %}
+    <div class="spread"><div><b>{{ g.asosiy.get_kategoriya_display }}</b> <span class="tag dub">{{ g.azolar|length }} ta murojaat · {% widthratio g.ball 1 100 %}% o'xshash</span>{% if user.is_admin %} <span class="sub">{{ g.asosiy.mahalla.nomi }}</span>{% endif %}</div>
+      <span class="sub">Asosiy (◉) va qo'shiladiganlar (☑) ni tanlang</span></div>
+    {% for x in g.azolar %}
+    <label class="azo">
+      <input type="radio" name="asosiy" value="{{ x.pk }}" {% if x.pk == g.asosiy.pk %}checked{% endif %} aria-label="{{ x.raqam }} asosiy">
+      <input type="checkbox" name="azo" value="{{ x.pk }}" checked aria-label="{{ x.raqam }} qo'shilsin">
+      <div><a class="t" href="{{ x.get_absolute_url }}">{{ x.raqam }}</a> {% if x.xavfli %}<span class="tag" style="background:var(--crit);color:#fff">xavfli</span> {% endif %}{{ x.sarlavha }}{% if x.kichik_masala %} <span class="sub">({{ x.get_kichik_masala_display }})</span>{% endif %} {% include "partials/ball.html" with b=x.ustuvorlik_bali d=x.ustuvorlik_daraja n=x.get_ustuvorlik_daraja_display qisqa=1 %}
+        <div class="sub">{{ x.muallif.fio|default:x.muallif.username }} · {{ x.yaratilgan|date:"d.m.Y" }}{% if x.manzil %} · {{ x.manzil|truncatechars:60 }}{% endif %} · <span class="pill {{ x.holat|holat_cls }}">{{ x.get_holat_display }}</span></div></div>
+    </label>
+    {% endfor %}
+    {% if g.ruxsat %}<div class="form-actions"><button class="btn primary" name="amal" value="birlashtir">Birlashtirish</button>
+      <button class="btn" name="amal" value="rad" title="Belgilangan murojaatlar asosiy murojaatning dublikati emas">Dublikat emas</button></div>
+    {% else %}<p class="sub">Birlashtirishni rais yoki asosiy murojaatning mas'uli bajaradi.</p>{% endif %}
+  </form>
+  {% empty %}
+  <div class="panel empty">Hozircha o'xshash murojaatlar topilmadi.</div>
+  {% endfor %}
+</div>
+{% endblock %}

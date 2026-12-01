@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}Murojaatlar{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread"><div><div class="eyebrow">Reyestr</div><h1>Murojaatlar</h1></div>
+  <a class="btn{% if guruh_soni %} primary{% endif %}" href="{% url 'murojaat:dublikatlar' %}">O'xshash murojaatlar{% if guruh_soni %} · {{ guruh_soni }} guruh{% endif %}</a></div>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ f.q }}" placeholder="Matn, manzil yoki murojaatchi" aria-label="Qidirish">
+  <select name="azo" aria-label="Yettilik a'zosi"><option value="">Barcha a'zolar</option>{% for v, l in rollar %}<option value="{{ v }}" {% if f.azo == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="kategoriya" aria-label="Masala"><option value="">Barcha masalalar</option>{% for rkey, rol, masalalar in guruhlar %}<optgroup label="{{ rol.nomi }}">{% for k, nomi, b, mx, misol in masalalar %}<option value="{{ k }}" {% if f.kategoriya == k %}selected{% endif %}>{{ nomi }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+  <select name="holat" aria-label="Holat"><option value="">Barcha holatlar</option><option value="ochiq" {% if f.holat == "ochiq" %}selected{% endif %}>Faqat ochiqlar</option>{% for v, l in holatlar %}<option value="{{ v }}" {% if f.holat == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="masul" aria-label="Mas'ul"><option value="">Barcha mas'ullar</option><option value="men" {% if f.masul == "men" %}selected{% endif %}>Menga biriktirilgan</option><option value="yoq" {% if f.masul == "yoq" %}selected{% endif %}>Biriktirilmagan</option></select>
+  <select name="belgi" aria-label="Belgi"><option value="">Barcha belgilar</option>
+    <option value="muddat" {% if f.belgi == "muddat" %}selected{% endif %}>Nazorat muddati o'tgan</option>
+    <option value="hokimlik" {% if f.belgi == "hokimlik" %}selected{% endif %}>Hokimlik nazoratida</option>
+    <option value="qayta" {% if f.belgi == "qayta" %}selected{% endif %}>Fuqaro qayta ochgan</option>
+    <option value="tasdiq" {% if f.belgi == "tasdiq" %}selected{% endif %}>Fuqaro tasdig'ini kutmoqda</option>
+    <option value="tashqi" {% if f.belgi == "tashqi" %}selected{% endif %}>Tashqi tashkilotga yuborilgan</option>
+    <option value="birgalikda" {% if f.belgi == "birgalikda" %}selected{% endif %}>Birgalikdagi qaror kerak</option>
+    {% if user.is_admin or user.lavozim == "rais" or user.lavozim == "profil" %}<option value="maxfiy" {% if f.belgi == "maxfiy" %}selected{% endif %}>Maxfiy</option>{% endif %}</select>
+  <select name="daraja" aria-label="Ustuvorlik darajasi"><option value="">Barcha darajalar</option>{% for v, l in darajalar %}<option value="{{ v }}" {% if f.daraja == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="tartib" aria-label="Saralash"><option value="">Ustuvorlik bali bo'yicha</option><option value="yangi" {% if f.tartib == "yangi" %}selected{% endif %}>Avval yangilari</option><option value="ustuvorlik" {% if f.tartib == "ustuvorlik" %}selected{% endif %}>Fuqaro belgilagan ustuvorlik</option></select>
+  <label style="display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap"><input type="checkbox" name="dublikat" value="1" {% if f.dublikat == "1" %}checked{% endif %}> Birlashtirilganlarni ham</label>
+  <button class="btn">Saralash</button>
+</form>
+<div class="sub">{{ page.paginator.count }} ta murojaat</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Ball</th><th>Raqam</th><th>Muammo</th><th>Murojaatchi</th><th>Masala</th><th>Ustuvorlik</th><th>Holat</th><th>Mas'ul a'zo</th><th>Muddat</th></tr></thead>
+  <tbody>{% for m in page %}
+    <tr><td>{% if m.ochiq %}{% include "partials/ball.html" with b=m.ustuvorlik_bali d=m.ustuvorlik_daraja n=m.get_ustuvorlik_daraja_display %}{% else %}<span class="sub">—</span>{% endif %}</td>
+      <td class="mono">{{ m.raqam }}</td>
+      <td style="min-width:220px"><a class="t" href="{{ m.get_absolute_url }}">{{ m.sarlavha }}</a>
+        {% if m.dub_soni %} <span class="tag dub">+{{ m.dub_soni }} dublikat</span>{% endif %}{% if m.asosiy_id %} <span class="tag dub">→ {{ m.asosiy.raqam }}</span>{% endif %}
+        <div class="sub">{{ m.manzil }}{% if user.is_admin %} · {{ m.mahalla.nomi }}{% endif %}</div></td>
+      <td>{{ m.muallif.last_name }} {{ m.muallif.first_name }}{% if m.muallif.temir_daftar %} <span class="tag td">TD</span>{% endif %}</td>
+      <td>{{ m.get_kategoriya_display }}{% if m.birgalikda or m.maxfiy or m.yuqori_organ %}<div class="row" style="gap:4px;margin-top:3px">{% if m.birgalikda %}<span class="tag td">Birgalikda</span>{% endif %}{% if m.maxfiy %}<span class="tag mx">Maxfiy</span>{% endif %}{% if m.yuqori_organ %}<span class="tag up">↑ yuqoriga</span>{% endif %}</div>{% endif %}</td>
+      <td>{% include "partials/prio.html" with p=m.ustuvorlik label=m.get_ustuvorlik_display %}</td>
+      <td><span class="pill {{ m.holat|holat_cls }}">{{ m.get_holat_display }}</span></td>
+      <td class="sub">{{ m.masul.get_lavozim_display|default:m.yonaltirilgan_nomi|default:"—" }}</td>
+      <td class="mono" style="white-space:nowrap{% if m.muddati_otgan %};color:var(--crit);font-weight:600{% endif %}">{% if m.ochiq and not m.asosiy_id %}{{ m.nazorat_muddati|date:"d.m" }}{% if m.eskalatsiya == 2 %} <span class="tag up" title="Hokimlik nazoratida">🏛</span>{% elif m.eskalatsiya == 1 %} <span class="tag" title="Rais nazoratida">R</span>{% endif %}{% elif m.holat == "hal" %}{% if m.fuqaro_baho == "hal" %}<span title="Fuqaro tasdiqlagan" style="color:var(--ok)">✓ tasdiq</span>{% elif m.fuqaro_baho == "hal_emas" %}<span style="color:var(--crit)">✗</span>{% else %}<span class="sub">baho kutilmoqda</span>{% endif %}{% else %}—{% endif %}{% if m.qayta_ochilgan %} <span class="tag" title="Fuqaro qayta ochgan">↻{{ m.qayta_ochilgan }}</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="9" class="empty">Shartlarga mos murojaat yo'q.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if page.has_other_pages %}<div class="pager">
+  {% if page.has_previous %}<a class="btn sm" href="?{{ params }}&page={{ page.previous_page_number }}">← Oldingi</a>{% endif %}
+  <span class="sub">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn sm" href="?{{ params }}&page={{ page.next_page_number }}">Keyingi →</a>{% endif %}
+</div>{% endif %}
+</div>
+{% endblock %}

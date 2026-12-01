@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Infratuzilma pasporti{% endblock %}
+{% block content %}
+<div class="stack">
+{% include "partials/monitoring_tabs.html" %}
+<div class="spread">
+  <div><div class="eyebrow">Monitoring · {{ mahalla }}</div><h1>Infratuzilma pasporti</h1>
+    <p class="sub" style="margin-top:6px;max-width:78ch">Har bir ko'cha bo'yicha ichimlik suvi, kanalizatsiya, gaz, elektr, yoritish, yo'l va chiqindi xizmatlari. Qamrov <b>xonadonlar soni</b> bo'yicha hisoblanadi: aholi soniga nisbatan foiz suvsiz yoki gazsiz qolgan xonadonlarni yashirib qo'yadi. Ma'lumotlar uyma-uy o'rganishda yangilanadi.</p></div>
+  {% if mahallalar %}<form method="get"><select name="mahalla" onchange="this.form.submit()" aria-label="Mahalla">{% for x in mahallalar %}<option value="{{ x.pk }}" {% if x.pk == mahalla.pk %}selected{% endif %}>{{ x.nomi }}</option>{% endfor %}</select></form>{% endif %}
+</div>
+
+<div class="qamrov-grid">
+  {% for s in xulosa %}
+  <div class="qamrov {{ s.daraja }}">
+    <span class="sub">{{ s.nomi }}</span>
+    <span class="v">{% if s.foiz is not None %}{{ s.foiz }}%{% else %}—{% endif %}</span>
+    <span class="bar"><i style="width:{{ s.foiz|default:0 }}%"></i></span>
+    <span class="sub">{% if s.xonadon %}{{ s.yetishmaydi }} xonadon ta'minlanmagan{% if s.yomon %} · {{ s.yomon }} ko'chada holati yomon{% endif %}{% else %}ma'lumot kiritilmagan{% endif %}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <div class="panel-head"><div><h2>Ko'chalar · {{ qatorlar|length }}</h2><span class="sub">jami {{ jami_xonadon }} xonadon · katakda: ta'minlangan xonadonlar foizi, raqam — ochiq murojaatlar</span></div>
+    <div class="legend"><span><i class="cell yaxshi"></i>Yaxshi</span><span><i class="cell qoniqarli"></i>Qoniqarli</span><span><i class="cell yomon"></i>Yomon</span><span><i class="cell yoq"></i>Mavjud emas</span></div></div>
+  <div class="table-wrap"><table class="pasport-jadval">
+    <thead><tr><th>Ko'cha</th><th class="num">Xonadon</th>{% for x, n in xizmatlar %}<th style="text-align:center">{{ n }}</th>{% endfor %}<th class="num">Ochiq murojaat</th>{% if tahrir %}<th></th>{% endif %}</tr></thead>
+    <tbody>{% for q in qatorlar %}
+      <tr><td><b>{{ q.k.nomi }}</b></td><td class="num">{{ q.k.xonadon }}</td>
+        {% for c in q.cells %}<td class="cell {% if c.h %}{{ c.h.baho }}{% endif %}" title="{% if c.h %}{{ c.h.get_baho_display }}: {{ c.h.qamrov }}/{{ q.k.xonadon }} xonadon{% if c.h.izoh %} — {{ c.h.izoh }}{% endif %}{% else %}Ma'lumot yo'q{% endif %}">{% if c.h %}{% if c.h.foiz is not None %}{{ c.h.foiz }}%{% else %}{{ c.h.get_baho_display }}{% endif %}{% else %}<span class="sub">—</span>{% endif %}{% if c.ochiq %}<span class="mm">⚠ {{ c.ochiq }} murojaat</span>{% endif %}</td>{% endfor %}
+        <td class="num">{% if q.ochiq %}<a href="{% url 'murojaat:boshqaruv' %}?holat=ochiq&amp;q={{ q.k.nomi|urlencode }}">{{ q.ochiq }}</a>{% else %}0{% endif %}</td>
+        {% if tahrir %}<td><a class="btn sm" href="{% url 'kocha_tahrir' q.k.pk %}">Tahrirlash</a></td>{% endif %}</tr>
+    {% empty %}<tr><td colspan="11" class="empty">Hali ko'cha kiritilmagan.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+{% if tahrir %}
+<form method="post" class="panel form" style="grid-template-columns:2fr 1fr auto;align-items:end">{% csrf_token %}
+  <input type="hidden" name="amal" value="kocha_qosh"><input type="hidden" name="mahalla" value="{{ mahalla.pk }}">
+  <div class="field"><label for="k-nomi">Yangi ko'cha</label><input id="k-nomi" name="nomi" maxlength="120" placeholder="Masalan: Bodomzor yo'li" required></div>
+  <div class="field"><label for="k-xon">Xonadonlar soni</label><input id="k-xon" name="xonadon" type="number" min="0" value="0"></div>
+  <div class="form-actions"><button class="btn primary">Qo'shish</button></div>
+</form>
+{% endif %}
+</div>
+{% endblock %}

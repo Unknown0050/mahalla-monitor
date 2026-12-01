@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Yettilik KPI{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread">
+  <div><div class="eyebrow">{{ mahalla|default:"Mahalla tanlanmagan" }} · {{ oy|date:"m.Y" }}</div>
+    <h1>Yettilik a'zolari samaradorligi</h1>
+    <p class="sub" style="margin-top:6px;max-width:74ch">Har bir a'zo uchun 100 ball: <b>{{ tizim_max }} ball</b> tizimdagi ko'rsatkichlardan (hal qilingan murojaatlar ulushi, hal qilish tezligi, {{ norma }} kunlik muddatga rioya) avtomatik hisoblanadi, <b>{{ rais_max }} ball</b>ni mahalla raisi beradi.{% if not rais_mi %} Siz faqat o'z ko'rsatkichlaringizni ko'rasiz.{% endif %}</p></div>
+  <form class="filters" method="get">
+    {% if mahallalar %}<select name="mahalla" aria-label="Mahalla">{% for m in mahallalar %}<option value="{{ m.pk }}" {% if m.pk == mahalla.pk %}selected{% endif %}>{{ m.nomi }}</option>{% endfor %}</select>{% endif %}
+    <select name="oy" aria-label="Oy">{% for o in oylar %}<option value="{{ o|date:'Y-m' }}" {% if o == oy %}selected{% endif %}>{{ o|date:"m.Y" }}</option>{% endfor %}</select>
+    <button class="btn">Ko'rsatish</button>
+  </form>
+</div>
+
+{% if rows %}
+<div class="panel">
+  <div class="panel-head"><div><h2>Umumiy ball</h2><span class="sub">tizim ko'rsatkichlari + rais bahosi</span></div></div>
+  <div class="chart-box"><canvas id="kpiChart" aria-label="A'zolar bo'yicha KPI ballari"></canvas></div>
+</div>
+
+<form method="post" class="stack">{% csrf_token %}
+<div class="table-wrap"><table>
+  <thead><tr><th>A'zo</th><th class="num">Biriktirilgan</th><th class="num">Hal qilingan</th><th class="num">O'rt. muddat</th><th class="num">Muddati o'tgan</th><th class="num">Kredit arizalari</th><th class="num">Tizim / {{ tizim_max }}</th><th>Rais bahosi / {{ rais_max }}</th><th class="num">Jami / 100</th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr>
+      <td style="min-width:210px"><b style="font-weight:600">{{ r.rol }}</b><div class="sub">{{ r.x.fio }}</div></td>
+      <td class="num mono">{{ r.jami }}</td>
+      <td class="num mono">{{ r.hal }}{% if r.hal_pct is not None %} <span class="sub">({{ r.hal_pct }}%)</span>{% endif %}</td>
+      <td class="num mono">{% if r.ort is not None %}{{ r.ort }} kun{% else %}—{% endif %}</td>
+      <td class="num mono"{% if r.otgan %} style="color:var(--crit)"{% endif %}>{{ r.otgan }}</td>
+      <td class="num mono">{{ r.kredit }}</td>
+      <td class="num mono">{{ r.tizim|default:"—" }}</td>
+      <td>
+        {% if not r.baholanadi %}<span class="sub">Raisni tuman baholaydi</span>
+        {% elif rais_mi %}<div class="kpi-input"><input type="number" name="ball-{{ r.x.pk }}" min="0" max="{{ rais_max }}" step="1" value="{{ r.rais_ball|default_if_none:'' }}" aria-label="{{ r.rol }} uchun rais bahosi" placeholder="0–{{ rais_max }}"><input type="text" name="izoh-{{ r.x.pk }}" value="{{ r.baho.izoh }}" placeholder="Izoh" aria-label="Izoh" maxlength="300"></div>
+        {% else %}<span class="mono">{{ r.rais_ball|default_if_none:"—" }}</span>{% if r.baho.izoh %}<div class="sub">{{ r.baho.izoh }}</div>{% endif %}{% endif %}
+      </td>
+      <td class="num"><span class="score {% if r.jami_ball is None %}na{% elif r.jami_ball >= 80 %}hi{% elif r.jami_ball >= 60 %}mid{% else %}lo{% endif %}">{{ r.jami_ball|default:"—" }}</span></td>
+    </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% if rais_mi %}<div class="form-actions"><button class="btn primary">Baholarni saqlash</button></div>{% endif %}
+</form>
+<p class="sub">Tizim qismi namunaviy formula bilan hisoblanadi: 50 × hal qilinganlar ulushi + 20 × tezlik (o'rtacha muddat {{ norma }} kundan qancha qisqa bo'lsa, shuncha yuqori) + 10 × muddatga rioya. Oyda biriktirilgan murojaat bo'lmasa, tizim bali hisoblanmaydi. Rasmiy metodika bilan farq qilsa, <code>core/yettilik.py</code> faylidagi <code>kpi_tizim_ball</code> funksiyasida o'zgartiring.</p>
+{% else %}
+<div class="panel sub">Bu mahallada yettilik a'zolari hisobi yo'q.</div>
+{% endif %}
+</div>
+{{ chart|json_script:"kpi-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'mahalla/chart.umd.min.js' %}"></script>
+<script src="{% static 'mahalla/charts.js' %}?v=6"></script>
+<script>
+(function(){
+  if(!window.Chart || !document.getElementById("kpiChart")) return;
+  const D = MM.data("kpi-data");
+  MM.chart("kpiChart", p => ({type:"bar", data:{labels:D.labels, datasets:[
+      {label:"Tizim ko'rsatkichlari (80)", data:D.tizim, backgroundColor:p.accent, borderRadius:4, barPercentage:.6},
+      {label:"Rais bahosi (20)", data:D.rais, backgroundColor:p.saffron, borderRadius:4, barPercentage:.6}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, interaction:{mode:"index", intersect:false}, plugins:{legend:{position:"bottom"}},
+      scales:{x:{stacked:true, min:0, max:100, grid:{color:MM.alpha("#888888",.15)}, border:{display:false}}, y:{stacked:true, grid:{display:false}, border:{display:false}}}}}));
+})();
+</script>
+{% endblock %}

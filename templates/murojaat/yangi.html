@@ -1,0 +1,212 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}Murojaat yuborish{% endblock %}
+{% block content %}
+<div class="stack">
+  <div><div class="eyebrow">{{ user.mahalla }}</div><h1>Murojaat yuborish</h1>
+    <p class="sub" style="margin-top:6px;max-width:70ch">Murojaatingiz «Mahalla yettiligi»ning shu masala bilan shug'ullanadigan a'zosiga avtomatik yo'naltiriladi. Kimga murojaat qilishni bilmasangiz, pastdagi qidiruv yoki yo'riqnomadan foydalaning.</p></div>
+
+  {# ---------------- Yo'riqnoma: qaysi muammo bilan kimga ---------------- #}
+  <details class="panel guide" id="guide" open>
+    <summary><span class="g-ico" aria-hidden="true">?</span><span><b>Qaysi muammo bilan kimga murojaat qilinadi?</b><span class="sub">Yo'riqnoma · yopish uchun bosing</span></span></summary>
+    <div class="guide-body">
+      <div class="guide-table">
+        {% for rkey, rol, masalalar, xodim in guruhlar %}
+        <button type="button" class="g-row" data-open="{{ rkey }}">
+          <span class="role-ico ri-{{ rkey }}" aria-hidden="true">{% include "partials/rol_ico.html" with r=rkey %}</span>
+          <span class="g-who"><b>{{ rol.nomi }}</b>{% if xodim %}<span>{{ xodim.fio }}</span>{% endif %}</span>
+          <span class="g-what">{{ rol.masalalar|join:", " }}</span>
+          <span class="g-go" aria-hidden="true">Tanlash →</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="guide-rules">
+        <div class="g-rule"><b>Bir nechta a'zoga tegishli masala</b><span>Masalan, kam ta'minlangan oilaga moddiy yordam yoki subsidiya ajratish yettilikning birgalikdagi qarori bilan hal qilinadi. Bunday hollarda mahalla raisidan boshlash qulay.</span></div>
+        <div class="g-rule"><b>Kimga borishni bilmasangiz</b><span>«Mahalla raisi» guruhidagi «Qaysi xodimga borishni bilmayman»ni tanlang. Rais murojaatni o'zi tegishli a'zoga yo'naltiradi.</span></div>
+        <div class="g-rule"><b>Mahallada hal bo'lmasa</b><span>Tuman (shahar) hokimligi yoki Xalq qabulxonasiga murojaat qilish mumkin. Yettilik a'zosi murojaatingizni o'zi ham yuqoriga yuborishi mumkin.</span></div>
+        <div class="g-rule danger"><b>Xavf bo'lsa, kutmang</b><span>Hayot yoki sog'liqqa bevosita xavf bo'lsa: <b>102</b> politsiya, <b>103</b> tez yordam, <b>101</b> yong'in xizmati.</span></div>
+      </div>
+      <a class="sub" href="{% url 'yettilik' %}">A'zolar va ularning vazifalari haqida batafsil →</a>
+    </div>
+  </details>
+
+  <form method="post" enctype="multipart/form-data" class="stack" novalidate id="mForm">{% csrf_token %}
+    {% include "partials/nonfield.html" %}
+
+    <section class="panel">
+      <div class="panel-head"><div><div class="eyebrow">1-qadam</div><h2>Masalani tanlang <span class="req">*</span></h2></div></div>
+
+      <div class="finder">
+        <label for="finder" class="sub">Muammoingizni bir-ikki so'z bilan yozing</label>
+        <div class="finder-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="finder" type="search" autocomplete="off" placeholder="Masalan: svet yo'q, ish kerak, qo'shni janjal, pensiya" aria-describedby="finderHelp">
+        </div>
+        <div id="finderHelp" class="sub finder-help" hidden></div>
+        <div class="finder-results" id="finderResults" role="listbox" aria-label="Mos masalalar"></div>
+      </div>
+
+      {% if form.kategoriya.errors %}<ul class="errlist" style="margin:10px 0">{% for e in form.kategoriya.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <div class="sub" style="margin:14px 0 8px">yoki ro'yxatdan tanlang:</div>
+      <div class="role-picker">
+        {% for rkey, rol, masalalar, xodim in guruhlar %}
+        <details class="role-group" id="grp-{{ rkey }}" {% if tanlangan_rol == rkey %}open{% endif %}>
+          <summary>
+            <span class="role-ico ri-{{ rkey }}" aria-hidden="true">{% include "partials/rol_ico.html" with r=rkey %}</span>
+            <span class="rg-txt"><b>{{ rol.nomi }}</b><span>{{ rol.qisqa }}{% if xodim %} · {{ xodim.fio }}{% endif %}</span></span>
+            <span class="rg-chev" aria-hidden="true">›</span>
+          </summary>
+          <div class="masala-list">
+            {% for k, nomi, birga, maxfiy, misol in masalalar %}
+            <label class="masala" id="m-{{ k }}">
+              <input type="radio" name="kategoriya" value="{{ k }}" {% if tanlangan == k %}checked{% endif %} required>
+              <span class="m-body"><b>{{ nomi }}</b><span>{{ misol }}</span>
+                {% if birga or maxfiy %}<span class="m-tags">{% if birga %}<i class="tag td">Birgalikdagi qaror</i>{% endif %}{% if maxfiy %}<i class="tag mx">Maxfiy</i>{% endif %}</span>{% endif %}
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+      <div class="route-hint" id="routeHint" hidden aria-live="polite">
+        <div class="rh-main">Murojaatingiz <b id="rhRol"></b>ga yo'naltiriladi<span id="rhXodim"></span>.</div>
+        <div class="rh-sub" id="rhSabab"></div>
+        <div class="rh-note" id="rhBirga" hidden>Bu masala bo'yicha yakuniy qaror yettilikning birgalikdagi majlisida (kamida 5 a'zo ishtirokida) qabul qilinadi.</div>
+        <div class="rh-note mx" id="rhMaxfiy" hidden>Maxfiy murojaat: uni faqat mahalla raisi va profilaktika inspektori ko'radi. Hayot yoki sog'liqqa bevosita xavf bo'lsa, darhol <b>102</b> raqamiga qo'ng'iroq qiling.</div>
+      </div>
+    </section>
+
+    <section class="panel form">
+      <div class="full"><div class="eyebrow">2-qadam</div><h2>Muammoni yozing</h2></div>
+      <div class="field full" id="kichikMasalaBlok" hidden>
+        <label for="id_kichik_masala">{{ form.kichik_masala.label }}</label>
+        <select name="kichik_masala" id="id_kichik_masala">
+          <option value="">— aniq emas / boshqa —</option>
+          {% for v, n in form.fields.kichik_masala.choices %}{% if v %}<option value="{{ v }}" data-k="{{ v|cut_kat }}" {% if form.kichik_masala.value == v %}selected{% endif %}>{{ n }}</option>{% endif %}{% endfor %}
+        </select>
+        <span class="help">{{ form.kichik_masala.help_text }}</span>
+      </div>
+      {% include "partials/field.html" with f=form.turi %}
+      {% include "partials/field.html" with f=form.sarlavha %}
+      {% include "partials/field.html" with f=form.matn cls="full" %}
+      {% if form.kocha.field.queryset.exists %}{% include "partials/field.html" with f=form.kocha %}{% endif %}
+      {% include "partials/field.html" with f=form.manzil %}
+      {% include "partials/field.html" with f=form.tasir_oila %}
+      <div class="field full"><label for="geoBtn">Joylashuv (ixtiyoriy)</label>
+        <div class="geo-btn"><button type="button" class="btn sm" id="geoBtn">📍 Joylashuvimni qo'shish</button><span class="sub" id="geoInfo">{% if form.lat.value %}Joylashuv qo'shilgan{% else %}Muammo turgan joyda bo'lsangiz qo'shing — bir joydagi takroriy murojaatlar birlashtiriladi.{% endif %}</span></div>
+        {{ form.lat }}{{ form.lon }}</div>
+      {% include "partials/field.html" with f=form.ustuvorlik %}
+      <div class="field full xavf-belgi"><label class="row" style="gap:10px;align-items:flex-start">{{ form.xavfli }} <span><b>{{ form.xavfli.label }}</b><br><span class="help">{{ form.xavfli.help_text }} Hozir xavf bo'lsa, avval <b>112</b> ga qo'ng'iroq qiling.</span></span></label></div>
+      {% include "partials/field.html" with f=form.rasm cls="full" %}
+      <p class="sub full">Murojaatingizni faqat siz va mahallangiz yettiligining mas'ul a'zolari ko'radi.</p>
+      <div class="form-actions"><a class="btn ghost" href="{% url 'kabinet' %}">Bekor qilish</a><button class="btn primary">Yuborish</button></div>
+    </section>
+  </form>
+</div>
+{{ yonaltirish|json_script:"yonaltirish-data" }}
+{{ qidiruv|json_script:"qidiruv-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var b = document.getElementById("geoBtn"), info = document.getElementById("geoInfo");
+  if (!b) return;
+  if (!("geolocation" in navigator)) { b.disabled = true; info.textContent = "Brauzeringiz joylashuvni bermaydi."; return; }
+  b.addEventListener("click", function () {
+    info.textContent = "Aniqlanmoqda…";
+    navigator.geolocation.getCurrentPosition(function (p) {
+      document.getElementById("id_lat").value = p.coords.latitude.toFixed(6);
+      document.getElementById("id_lon").value = p.coords.longitude.toFixed(6);
+      info.textContent = "Qo'shildi: " + p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5) + " (±" + Math.round(p.coords.accuracy) + " m)";
+      b.textContent = "📍 Yangilash";
+    }, function () { info.textContent = "Joylashuvga ruxsat berilmadi. Manzilni matnda yozing."; },
+    { enableHighAccuracy: true, timeout: 10000 });
+  });
+})();
+</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById("yonaltirish-data").textContent);
+  var Q = JSON.parse(document.getElementById("qidiruv-data").textContent);
+  var hint = document.getElementById("routeHint");
+  var guide = document.getElementById("guide");
+
+  // Yo'riqnomani eslab qolish: bir marta yopilsa, keyingi safar yopiq ochiladi
+  try { if (localStorage.getItem("mm-guide") === "0") guide.open = false; } catch(e) {}
+  guide.addEventListener("toggle", function(){ try { localStorage.setItem("mm-guide", guide.open ? "1" : "0"); } catch(e) {} });
+
+  function showHint(){
+    var c = document.querySelector('input[name="kategoriya"]:checked');
+    if(!c){ hint.hidden = true; return; }
+    var d = D[c.value]; if(!d) return;
+    document.getElementById("rhRol").textContent = d.rol.toLowerCase();
+    document.getElementById("rhXodim").textContent = d.xodim ? " (" + d.xodim + ")" : "";
+    document.getElementById("rhSabab").textContent = d.sabab + ".";
+    document.getElementById("rhBirga").hidden = !d.birgalikda;
+    document.getElementById("rhMaxfiy").hidden = !d.maxfiy;
+    hint.hidden = false;
+  }
+  function openGroup(rkey, scroll){
+    var g = document.getElementById("grp-" + rkey); if(!g) return;
+    g.open = true;
+    if (scroll) g.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function pick(k){
+    var r = document.querySelector('input[name="kategoriya"][value="' + k + '"]'); if(!r) return;
+    r.checked = true;
+    openGroup(r.closest(".role-group").id.slice(4), false);
+    showHint();
+    hint.scrollIntoView({behavior:"smooth", block:"center"});
+    document.getElementById("id_sarlavha").focus({preventScroll:true});
+  }
+
+  document.querySelectorAll('input[name="kategoriya"]').forEach(function(r){ r.addEventListener("change", showHint); });
+  // Aniqroq muammo: faqat tanlangan masalaning variantlari
+  function kichikMasala(){
+    var c = document.querySelector('input[name="kategoriya"]:checked'), blok = document.getElementById("kichikMasalaBlok"),
+        sel = document.getElementById("id_kichik_masala"); if(!blok || !sel) return;
+    var k = c ? c.value : "", bor = false;
+    sel.querySelectorAll("option[data-k]").forEach(function(o){ var mos = o.dataset.k === k; o.hidden = !mos; o.disabled = !mos; if(mos) bor = true; if(!mos && o.selected) sel.value = ""; });
+    blok.hidden = !bor;
+  }
+  document.querySelectorAll('input[name="kategoriya"]').forEach(function(r){ r.addEventListener("change", kichikMasala); });
+  kichikMasala();
+  document.querySelectorAll(".g-row").forEach(function(b){ b.addEventListener("click", function(){ openGroup(b.dataset.open, true); }); });
+
+  // Qidiruv: masala nomi, misol va kundalik so'zlar bo'yicha
+  var inp = document.getElementById("finder"), out = document.getElementById("finderResults"), help = document.getElementById("finderHelp");
+  function norm(s){ return (s || "").toLowerCase().replace(/[ʻʼ‘’`´]/g, "'").replace(/o'/g, "o").replace(/g'/g, "g").replace(/[^a-zа-яё0-9 ]/g, " "); }
+  Q.forEach(function(q){ q._t = norm(q.n + " " + q.m + " " + q.w + " " + q.rn); });
+  var STOP = {yoq:1, kerak:1, bor:1, emas:1, juda:1, menga:1, bizga:1, uchun:1, bilan:1, va:1, ham:1, qilish:1, qanday:1, nima:1, iltimos:1, yordam:0};
+  function search(){
+    var words = norm(inp.value).split(/\s+/).filter(function(w){ return w.length >= 2 && !STOP[w]; });
+    out.innerHTML = "";
+    if(!words.length){ help.hidden = true; return; }
+    var res = Q.map(function(q){
+      var s = 0; words.forEach(function(w){ if (q._t.indexOf(" " + w) >= 0 || q._t.indexOf(w) === 0) s += 2; else if (q._t.indexOf(w) >= 0) s += 1; });
+      return {q:q, s:s};
+    }).filter(function(x){ return x.s > 0; }).sort(function(a, b){ return b.s - a.s; }).slice(0, 5);
+    if(!res.length){
+      help.hidden = false;
+      help.innerHTML = "Mos masala topilmadi. «Qaysi xodimga borishni bilmayman»ni tanlang — mahalla raisi o'zi yo'naltiradi. ";
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.textContent = "Raisga yuborish";
+      b.addEventListener("click", function(){ pick("boshqa"); }); help.appendChild(b);
+      return;
+    }
+    help.hidden = true;
+    res.forEach(function(x){
+      var b = document.createElement("button"); b.type = "button"; b.className = "f-res"; b.setAttribute("role", "option");
+      b.innerHTML = '<span class="role-ico ri-' + x.q.r + '" aria-hidden="true"></span><span class="f-txt"><b></b><span></span></span><span class="f-go">Tanlash</span>';
+      b.querySelector(".role-ico").innerHTML = document.querySelector("#grp-" + x.q.r + " .role-ico").innerHTML;
+      b.querySelector("b").textContent = x.q.n;
+      b.querySelector(".f-txt span").textContent = "→ " + x.q.rn + (D[x.q.k] && D[x.q.k].xodim ? " (" + D[x.q.k].xodim + ")" : "");
+      b.addEventListener("click", function(){ pick(x.q.k); });
+      out.appendChild(b);
+    });
+  }
+  inp.addEventListener("input", search);
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); var f = out.querySelector(".f-res"); if (f) f.click(); } });
+  showHint();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load mm %}
+{% block title %}Xodim paneli{% endblock %}
+{% block content %}
+<div class="stack">
+<div class="spread">
+  <div><div class="eyebrow">{% if user.is_admin %}Barcha mahallalar{% else %}{{ user.mahalla }}{% endif %} · {{ user.get_lavozim_display|default:"Ma'mur" }}</div><h1>Mahalla yettiligi paneli</h1></div>
+  <a class="btn primary" href="{% url 'murojaat:boshqaruv' %}?{% if user.lavozim %}masul=men&amp;{% endif %}holat=ochiq">Mening navbatim</a>
+</div>
+
+{% if rol %}
+<section class="role-card">
+  <span class="role-ico big ri-{{ user.lavozim }}" aria-hidden="true">{% include "partials/rol_ico.html" with r=user.lavozim %}</span>
+  <div style="min-width:0">
+    <div class="eyebrow">Mening yo'nalishim{% if rol.vazifa_soni %} · {{ rol.vazifa_soni }} ta vazifa{% endif %}</div>
+    <h2>{{ rol.nomi }}</h2>
+    <p class="sub" style="margin-top:4px">{{ rol.tavsif }}</p>
+    <div class="chips-row">{% for k in rol_masalalar %}<a class="chip-link" href="{% url 'murojaat:boshqaruv' %}?kategoriya={{ k.key }}">{{ k.nomi }}<b>{{ k.n }}</b></a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<div class="kpis">
+  <a class="kpi {% if shoshilinch %}alert{% endif %}" href="{% url 'murojaat:boshqaruv' %}?holat=ochiq{% if user.lavozim %}&amp;masul=men{% endif %}"><span class="label">{% if user.lavozim %}Mening ochiq murojaatlarim{% else %}Ochiq murojaatlar{% endif %}</span><span class="val">{% if user.lavozim %}{{ menga }}{% else %}{{ ochiq }}{% endif %}</span><span class="delta">mahallada jami ochiq: {{ ochiq }} · shoshilinch <b style="color:var(--crit)">{{ shoshilinch }}</b></span></a>
+  <a class="kpi {% if muddati_otgan %}alert{% endif %}" href="{% url 'murojaat:boshqaruv' %}?belgi=muddat"><span class="label">Nazorat muddati o'tgan</span><span class="val">{{ muddati_otgan }}</span><span class="delta">hokimlik nazoratida: <b{% if hokimlik_nazorat %} style="color:var(--crit)"{% endif %}>{{ hokimlik_nazorat }}</b> · qayta ochilgan: {{ qayta_ochilgan }}</span></a>
+  <a class="kpi" href="{% url 'murojaat:boshqaruv' %}?belgi=birgalikda&amp;holat=ochiq"><span class="label">Birgalikdagi qaror kutmoqda</span><span class="val">{{ birgalikda }}</span><span class="delta">daftarlar, subsidiya, moddiy yordam</span></a>
+  <a class="kpi" href="{% url 'murojaat:boshqaruv' %}?belgi=tasdiq"><span class="label">Fuqaro bahosini kutmoqda</span><span class="val">{{ baho_kutmoqda }}</span><span class="delta">tashqi tashkilotlarda: {{ yuqori }} · <span style="text-decoration:underline">kunlik hisobot →</span></span></a>
+</div>
+{% if daftar_otgan %}<div class="notice" style="border-left-color:var(--crit);background:var(--crit-soft)"><b>{{ daftar_otgan }}</b> ta daftar taklifining ko'rib chiqish muddati o'tgan («Temir daftar» — 5 kun, shoshilinch — 1 kun). <a href="{% url 'daftar' %}">Ko'rish →</a></div>{% endif %}
+{% if arizalar_yangi or tasdiq_kutmoqda %}<div class="notice">{% if arizalar_yangi %}<b>{{ arizalar_yangi }}</b> ta kredit arizasi yettilik xulosasini kutmoqda. <a href="{% url 'kredit:arizalar' %}?holat=yuborildi">Ko'rib chiqish →</a> {% endif %}{% if tasdiq_kutmoqda %}<b>{{ tasdiq_kutmoqda }}</b> ta daftar taklifi rais qarorini kutmoqda. <a href="{% url 'daftar' %}">Ko'rish →</a>{% endif %}</div>{% endif %}
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2>{% if navbat_mening %}Mening navbatim{% else %}Navbatdagi murojaatlar{% endif %}</h2><span class="sub">ustuvorlik bali bo'yicha{% if favqulodda %} · <b style="color:var(--crit)">{{ favqulodda }} favqulodda</b>{% endif %}</span></div>
+    {% if dublikat_guruh %}<a class="notice" style="display:block;margin-bottom:12px;color:inherit" href="{% url 'murojaat:dublikatlar' %}"><b>{{ dublikat_guruh }} guruh</b> o'xshash murojaat topildi — birlashtirish uchun ko'rib chiqing →</a>{% endif %}
+    <div class="feed">
+      {% for m in navbat %}
+        <a href="{{ m.get_absolute_url }}"><span class="t">{{ m.sarlavha }}</span><span class="m">{% include "partials/ball.html" with b=m.ustuvorlik_bali d=m.ustuvorlik_daraja qisqa=1 %} <span class="mono">{{ m.raqam }}</span> · {{ m.get_kategoriya_display }}{% if m.dub_soni %} · <span class="tag dub">+{{ m.dub_soni }}</span>{% endif %} · <span {% if m.muddati_otgan %}style="color:var(--crit);font-weight:600"{% endif %}>{{ m.muddat_kun }} kun</span>{% if m.birgalikda %} · birgalikda{% endif %}{% if user.is_admin %} · {{ m.mahalla.nomi }}{% endif %}</span><span class="pill {{ m.holat|holat_cls }}">{{ m.get_holat_display }}</span></a>
+      {% empty %}<div class="empty">Ochiq murojaatlar yo'q.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="stack">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Yettilik a'zolari yuklamasi</h2><span class="sub">ochiq murojaatlar</span></div>{% if user.lavozim == "rais" or user.is_admin %}<a class="sub" href="{% url 'kpi' %}">KPI →</a>{% endif %}</div>
+      <div class="hbars">{% for a in azolar %}<a class="hbar" style="text-decoration:none;color:inherit" href="{% url 'murojaat:boshqaruv' %}?azo={{ a.key }}&amp;holat=ochiq"><span>{% if a.men %}<b>{{ a.nomi }}</b>{% else %}{{ a.nomi }}{% endif %}</span><div class="track"><div class="fill" style="width:{{ a.pct }}%;{% if a.men %}background:var(--saffron){% endif %}"></div></div><span class="num">{{ a.n }}</span></a>{% endfor %}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Holat bo'yicha</h2></div>
+      <div class="statusbar">{% for h in holatlar %}{% if h.n %}<div class="{{ h.key|holat_cls }}" style="flex:{{ h.n }};background:currentColor" title="{{ h.nomi }}: {{ h.n }}"></div>{% endif %}{% endfor %}</div>
+      <div class="hbars" style="margin-top:12px">{% for h in holatlar %}<div class="spread" style="font-size:13.5px"><span class="pill {{ h.key|holat_cls }}">{{ h.nomi }}</span><b class="mono">{{ h.n }}</b></div>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

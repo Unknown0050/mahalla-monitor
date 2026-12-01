@@ -1,0 +1,27 @@
+# Render Blueprint: Dashboard → New → Blueprint → shu repozitoriyni tanlang.
+# Bepul tarif: 15 daqiqa so'rov bo'lmasa server uxlaydi (birinchi ochilish ~1 daqiqa), uyg'onganda demo baza
+# qaytadan yuklanadi. Python versiyasi .python-version faylida (3.11).
+services:
+  - type: web
+    name: mahalla-monitor
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: bash render-build.sh
+    startCommand: bash render-start.sh
+    autoDeploy: true
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DEMO_REJIM
+        value: "1"
+      - key: TELEGRAM_YOQILGAN
+        value: "0"
+      - key: DJANGO_BEHIND_PROXY
+        value: "1"
+      - key: IKKI_BOSQICH_XODIM
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "2"

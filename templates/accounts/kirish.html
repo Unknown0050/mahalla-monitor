@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{% if xodim %}Mahalla yettiligi uchun kirish{% else %}Fuqaro kirishi{% endif %}{% endblock %}
+{% block scripts %}{{ block.super }}{% if DEMO_REJIM %}<script>
+document.querySelectorAll(".demo-tanla").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.getElementById("id_username").value = b.getAttribute("data-login");
+    var p = document.getElementById("id_password"); p.value = "{{ DEMO.parol|escapejs }}"; p.focus();
+  });
+});
+</script>{% endif %}{% endblock %}
+{% block content %}
+<div class="auth stack">
+  <div class="login-switch" role="tablist" aria-label="Kirish turi">
+    <a href="{% url 'login' %}" class="{% if not xodim %}on{% endif %}" role="tab" aria-selected="{% if xodim %}false{% else %}true{% endif %}">Fuqaro</a>
+    <a href="{% url 'xodim_login' %}" class="{% if xodim %}on{% endif %}" role="tab" aria-selected="{% if xodim %}true{% else %}false{% endif %}">Mahalla yettiligi</a>
+  </div>
+  <div>
+    <div class="eyebrow">{% if xodim %}Xizmat kabineti{% else %}Shaxsiy kabinet{% endif %}</div>
+    <h1>{% if xodim %}Mahalla yettiligi uchun kirish{% else %}Fuqaro kirishi{% endif %}</h1>
+    <p class="sub" style="margin-top:6px">{% if xodim %}Rais, hokim yordamchisi, yoshlar yetakchisi, xotin-qizlar faoli, profilaktika inspektori, ijtimoiy xodim va soliq inspektori uchun. Hisobni tizim ma'muri yaratadi.{% else %}Murojaat yuborish, holatini kuzatish va imtiyozli kreditlarga ariza berish uchun.{% endif %}</p>
+  </div>
+  <form method="post" class="panel form {% if xodim %}xodim-form{% endif %}">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="msg error full">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+    <div class="field full"><label for="id_username">Login</label>{{ form.username }}</div>
+    <div class="field full"><label for="id_password">Parol</label>{{ form.password }}</div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-actions">
+      {% if not xodim %}<a class="btn ghost" href="{% url 'royxat' %}">Ro'yxatdan o'tish</a>{% endif %}
+      <button class="btn primary">Kirish</button>
+    </div>
+  </form>
+  {% if DEMO_REJIM %}
+  <div class="panel demo-hisoblar">
+    <div class="panel-head"><div><h2>Demo hisoblar</h2><span class="sub">bosing — login va parol o'zi yoziladi</span></div></div>
+    <ul class="plain">
+      {% if xodim %}{% for login, kim in DEMO.xodim %}<li><button type="button" class="demo-tanla" data-login="{{ login }}"><code>{{ login }}</code><span>{{ kim }}</span></button></li>{% endfor %}
+      {% else %}{% for login, kim in DEMO.fuqaro %}<li><button type="button" class="demo-tanla" data-login="{{ login }}"><code>{{ login }}</code><span>{{ kim }}</span></button></li>{% endfor %}{% endif %}
+    </ul>
+    <p class="sub">Parol: <code>{{ DEMO.parol }}</code>{% if xodim %} · keyingi sahifada so'raladigan ikkinchi parol: <code>{{ DEMO.ikkinchi }}</code>{% endif %}</p>
+    {% if not xodim %}<p class="sub">Yettilik a'zosi sifatida kirish: <a href="{% url 'xodim_login' %}">Mahalla yettiligi</a> bo'limi.</p>{% endif %}
+  </div>
+  {% endif %}
+  {% if xodim %}<p class="sub">Parolni unutgan bo'lsangiz, tuman hokimligidagi tizim ma'muriga murojaat qiling.</p>
+  {% else %}<p class="sub">Mahalla yettiligi a'zosimisiz? <a href="{% url 'xodim_login' %}">Xodim kirishi</a></p>{% endif %}
+</div>
+{% endblock %}

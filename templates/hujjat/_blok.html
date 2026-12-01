@@ -1,0 +1,16 @@
+<div class="panel">
+  <div class="panel-head"><h2>{{ hujjat_title }}</h2><span class="sub">{{ hujjatlar|length }} ta</span></div>
+  {% include "hujjat/_list.html" %}
+  <details class="upload" {% if open_upload %}open{% endif %}>
+    <summary>+ Fayl yuklash (PDF, Word, Excel, rasm)</summary>
+    <form method="post" enctype="multipart/form-data" action="{% url 'hujjat:yuklash' hujjat_target.0 hujjat_target.1 %}" class="form">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% include "partials/field.html" with f=hujjat_form.fayl cls="full file-input" %}
+      {% include "partials/field.html" with f=hujjat_form.tur %}
+      {% include "partials/field.html" with f=hujjat_form.nomi %}
+      {% include "partials/field.html" with f=hujjat_form.izoh cls="full" %}
+      {% if hujjat_form.ichki %}<div class="full">{% include "partials/field.html" with f=hujjat_form.ichki %}</div>{% endif %}
+      <div class="form-actions"><button class="btn primary">Yuklash</button></div>
+    </form>
+  </details>
+</div>

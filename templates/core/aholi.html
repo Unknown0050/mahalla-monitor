@@ -1,0 +1,156 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Aholi statistikasi{% endblock %}
+{% block content %}
+<div class="stack">
+{% include "partials/monitoring_tabs.html" %}
+<div class="spread">
+  <div><div class="eyebrow">Monitoring · {% if mah_tanlov %}{{ mah_tanlov }}{% elif user.is_admin %}Barcha mahallalar{% else %}{{ user.mahalla }}{% endif %}</div>
+    <h1>Aholi statistikasi</h1>
+    <p class="sub" style="margin-top:6px;max-width:70ch">Ro'yxatdagi fuqarolar va ularning ijtimoiy holati. Bu sahifa faqat mahalla yettiligi a'zolariga ko'rinadi.</p></div>
+  {% if mahalla_royxat %}<form class="filters" method="get"><select name="mahalla" aria-label="Mahalla" onchange="this.form.submit()"><option value="">Barcha mahallalar</option>{% for m in mahalla_royxat %}<option value="{{ m.pk }}" {% if mah_tanlov.pk == m.pk %}selected{% endif %}>{{ m.nomi }}</option>{% endfor %}</select><noscript><button class="btn">Ko'rsatish</button></noscript></form>{% endif %}
+</div>
+
+<div class="stat-hero">
+  <a class="sk" href="{% url 'fuqarolar' %}">
+    <div class="sk-top"><span class="label">Ro'yxatdagi fuqarolar</span><span class="chip a"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg></span></div>
+    <span class="val">{{ jami }}</span>
+    <div class="spark"><canvas id="spark" aria-label="So'nggi 6 oyda ro'yxatdan o'tganlar"></canvas></div>
+    <span class="sk-foot">Bu oy <b>+{{ yangi_oy }}</b> · oilalari bilan <b>{{ oila_jami }}</b> kishi</span>
+  </a>
+  <a class="sk" href="{% url 'fuqarolar' %}?toifa=temir_daftar">
+    <div class="sk-top"><div><span class="label">«Temir daftar»da</span><div class="val" style="margin-top:10px">{{ td.jami }}</div></div>{% include "partials/ring.html" with pct=td.ulush|floatformat:0 color="--saffron" %}</div>
+    <span class="sk-foot">Aholining <b>{{ td.ulush }}%</b> · taklif kutmoqda <b>{{ td.tasdiq }}</b> · {{ td.oila }} oila a'zosi</span>
+  </a>
+  <div class="sk">
+    <div class="sk-top"><div><span class="label">Ijtimoiy toifadagilar</span><div class="val" style="margin-top:10px">{{ ijtimoiy }}</div></div>{% include "partials/ring.html" with pct=tasdiq_pct color="--ok" %}</div>
+    <span class="sk-foot">Aholining <b>{{ ijtimoiy_pct }}%</b> · halqa: murojaati hal qilinganlar ulushi</span>
+  </div>
+  <a class="sk {% if kutmoqda %}alert{% endif %}" href="{% url 'daftar' %}">
+    <div class="sk-top"><span class="label">Daftar takliflari</span><span class="chip r"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+    <span class="val">{{ kutmoqda }}</span>
+    <span class="sk-foot">{% if kutmoqda %}rais tavsiyasi yoki yettilik kelishuvini kutmoqda →{% else %}Qaror kutayotgan taklif yo'q{% endif %}</span>
+  </a>
+</div>
+
+<div class="grid-2e">
+  <div class="panel">
+    <div class="panel-head"><div><h2>Ijtimoiy toifalar tarkibi</h2><span class="sub">bir fuqaro bir nechta toifada bo'lishi mumkin</span></div></div>
+    <div class="donut-wrap">
+      <div class="chart-box"><canvas id="toifaChart" aria-label="Ijtimoiy toifalar halqa diagrammasi"></canvas></div>
+      <div class="leg">
+        {% for t in toifalar %}<a class="leg-row" style="text-decoration:none;color:inherit" href="{% url 'fuqarolar' %}?toifa={{ t.key }}"><i style="background:var({% cycle '--saffron' '--accent' '--c4' '--c3' %})"></i><span>{{ t.nomi }}</span><b>{{ t.jami }}</b><span class="p">{{ t.ulush }}%</span></a>{% endfor %}
+        <div class="leg-row" style="border-top:1px dashed var(--line);padding-top:10px"><i style="background:var(--line)"></i><span>Toifasiz fuqarolar</span><b>{{ chart.qamrov.boshqa }}</b><span class="p"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><h2>Yosh va jins piramidasi</h2><span class="sub">erkaklar {{ jins_e }} ({{ jins_e_pct }}%) · ayollar {{ jins_a }}{% if yosh_nomalum %} · yoshi noma'lum {{ yosh_nomalum }}{% endif %}</span></div></div>
+    <div class="chart-box sm"><canvas id="piramidaChart" aria-label="Yosh va jins piramidasi"></canvas></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><div><h2>Ro'yxatdan o'tish dinamikasi</h2><span class="sub">so'nggi 12 oy: oylik yangi fuqarolar va jami soni</span></div></div>
+    <div class="chart-box"><canvas id="royxatChart" aria-label="Ro'yxatdan o'tish dinamikasi"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><h2>Oila hajmi</h2><span class="sub">o'rtacha {{ oila_ortacha|default:"—" }} kishi</span></div></div>
+    <div class="chart-box"><canvas id="oilaChart" aria-label="Oila hajmi taqsimoti"></canvas></div>
+  </div>
+</div>
+
+<div class="grid-2e">
+  <div class="panel">
+    <div class="panel-head"><div><h2>Imtiyozli kredit voronkasi</h2><span class="sub">ijtimoiy toifadagi fuqarolar qaysi bosqichgacha yetgan</span></div><a class="sub" href="{% url 'kredit:arizalar' %}">Arizalar →</a></div>
+    <div class="funnel">
+      {% for v in voronka %}<div class="fn"><div><div class="bar" style="width:{{ v.w }}%">{{ v.nomi }}</div></div><span class="n">{{ v.n }}<small>{{ v.pct }}%</small></span></div>{% endfor %}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><h2>Ijtimoiy toifadagilar murojaatlari</h2><span class="sub">{{ ijt_jami }} ta murojaat · aholining {{ murojaat_pct }}% kamida bittasini yuborgan</span></div></div>
+    <div class="compare">
+      <div>{% include "partials/ring.html" with pct=ijt_hal_pct color="--saffron" %}<div><b>Ijtimoiy toifadagilar</b><span>murojaatlari hal qilingan</span></div></div>
+      <div>{% include "partials/ring.html" with pct=boshqa_hal_pct color="--accent" %}<div><b>Boshqa fuqarolar</b><span>murojaatlari hal qilingan</span></div></div>
+    </div>
+    <div class="chart-box sm"><canvas id="katChart" aria-label="Murojaat toifalari"></canvas></div>
+  </div>
+</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Ijtimoiy toifa</th><th class="num">Fuqaro</th><th class="num">Ulushi</th><th>Taklif kutmoqda</th><th class="num">Oila a'zolari</th><th class="num">Murojaat qilgan</th><th class="num">Kreditga ariza</th><th class="num">Kredit olgan</th></tr></thead>
+  <tbody>{% for t in toifalar %}
+    <tr><td><a class="t" href="{% url 'fuqarolar' %}?toifa={{ t.key }}">{{ t.nomi }}</a></td><td class="num mono">{{ t.jami }}</td><td class="num mono">{{ t.ulush }}%</td>
+      <td class="num mono">{% if t.tasdiq %}<a href="{% url 'daftar' %}">{{ t.tasdiq }}</a>{% else %}0{% endif %}</td>
+      <td class="num mono">{{ t.oila }}</td><td class="num mono">{{ t.murojaat }}</td><td class="num mono">{{ t.ariza }}</td><td class="num mono">{{ t.kredit }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+
+{% if mahallalar %}
+<div class="panel">
+  <div class="panel-head"><div><h2>Mahallalar kesimida</h2><span class="sub">ijtimoiy toifalar bo'yicha; ustunni bosib mahallaga o'ting</span></div></div>
+  <div class="chart-box tall"><canvas id="mahChart" aria-label="Mahallalar kesimida ijtimoiy toifalar"></canvas></div>
+  <div class="table-wrap" style="margin-top:16px"><table>
+    <thead><tr><th>Mahalla</th><th class="num">Fuqaro</th><th class="num">Temir daftar</th><th class="num">Yoshlar daftari</th><th class="num">Ayollar daftari</th><th class="num">Kam ta'minlangan</th><th class="num">Taklif kutmoqda</th></tr></thead>
+    <tbody>{% for m in mahallalar %}<tr><td><a class="t" href="?mahalla={{ m.pk }}">{{ m.nomi }}</a></td><td class="num mono">{{ m.n }}</td><td class="num mono">{{ m.td }}</td><td class="num mono">{{ m.yd }}</td><td class="num mono">{{ m.ad }}</td><td class="num mono">{{ m.kt }}</td><td class="num mono">{{ m.kut }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endif %}
+</div>
+{{ chart|json_script:"aholi-data" }}
+{{ oylik_spark|json_script:"spark-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'mahalla/chart.umd.min.js' %}"></script>
+<script src="{% static 'mahalla/charts.js' %}?v=6"></script>
+<script>
+(function(){
+  if(!window.Chart) return;
+  const D = MM.data("aholi-data"), spark = MM.data("spark-data");
+  const noGrid = {grid:{display:false}, border:{display:false}};
+
+  MM.chart("spark", p => ({type:"line", data:{labels:spark.map((_,i)=>i), datasets:[{data:spark, borderColor:p.accent, borderWidth:2, tension:.4, pointRadius:0, fill:true,
+    backgroundColor:c=>{const a=c.chart.chartArea; if(!a) return MM.alpha(p.accent,.15); const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,MM.alpha(p.accent,.35)); g.addColorStop(1,MM.alpha(p.accent,0)); return g;}}]},
+    options:{maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{enabled:false}}, scales:{x:{display:false}, y:{display:false, beginAtZero:true}}, animation:false}}));
+
+  const toifaRang = p => [p.saffron, p.accent, p.c4, p.c3];
+  MM.chart("toifaChart", p => ({type:"doughnut",
+    data:{labels:D.toifa.labels, datasets:[{data:D.toifa.data, backgroundColor:toifaRang(p), borderColor:p.surface, borderWidth:3, hoverOffset:8, borderRadius:4}]},
+    options:{maintainAspectRatio:false, cutout:"70%", plugins:{legend:{display:false}}},
+    plugins:[MM.centerText(String(D.qamrov.ijtimoiy), "ijtimoiy toifada")]}));
+
+  MM.chart("piramidaChart", p => ({type:"bar",
+    data:{labels:D.piramida.labels, datasets:[
+      {label:"Erkaklar", data:D.piramida.e.map(v=>-v), backgroundColor:p.accent, borderRadius:6, barPercentage:.75, categoryPercentage:.9},
+      {label:"Ayollar", data:D.piramida.a, backgroundColor:p.saffron, borderRadius:6, barPercentage:.75, categoryPercentage:.9}]},
+    options:{indexAxis:"y", maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom"}, tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${Math.abs(c.raw)}`}}},
+      scales:{x:{stacked:true, ticks:{callback:v=>Math.abs(v), precision:0}, grid:{color:MM.alpha("#888888",.15)}, border:{display:false}},
+              y:{stacked:true, ...noGrid, reverse:true}}}}));
+
+  MM.chart("royxatChart", p => ({data:{labels:D.royxat.labels, datasets:[
+      {type:"line", label:"Jami ro'yxatda", data:D.royxat.jami, yAxisID:"y1", borderColor:p.accent, borderWidth:2.5, tension:.35, pointRadius:0, pointHoverRadius:5, fill:true,
+       backgroundColor:c=>{const a=c.chart.chartArea; if(!a) return MM.alpha(p.accent,.1); const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,MM.alpha(p.accent,.28)); g.addColorStop(1,MM.alpha(p.accent,0)); return g;}},
+      {type:"bar", label:"Yangi (oylik)", data:D.royxat.oylik, yAxisID:"y", backgroundColor:MM.alpha(p.saffron,.85), borderRadius:5, barPercentage:.55}]},
+    options:{maintainAspectRatio:false, interaction:{mode:"index", intersect:false}, plugins:{legend:{position:"bottom"}},
+      scales:{x:noGrid, y:{beginAtZero:true, position:"left", ticks:{precision:0}, grid:{color:MM.alpha("#888888",.15)}, border:{display:false}, title:{display:true, text:"oylik"}},
+              y1:{beginAtZero:true, position:"right", ticks:{precision:0}, grid:{display:false}, border:{display:false}, title:{display:true, text:"jami"}}}}}));
+
+  MM.chart("oilaChart", p => ({type:"bar", data:{labels:D.oila.labels.map(l=>l==="Noma'lum"?l:l+" kishi"), datasets:[{label:"Oilalar", data:D.oila.data,
+      backgroundColor:D.oila.data.map((_,i)=>MM.alpha(p.c3, .45+i*.15)), borderRadius:8, barPercentage:.6}]},
+    options:{maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:noGrid, y:{beginAtZero:true, ticks:{precision:0}, grid:{color:MM.alpha("#888888",.15)}, border:{display:false}}}}}));
+
+  MM.chart("katChart", p => ({type:"bar", data:{labels:D.kat.labels, datasets:[{label:"Murojaatlar", data:D.kat.data,
+      backgroundColor:D.kat.data.map((_,i)=>i===0?p.saffron:MM.alpha(p.saffron,.45)), borderRadius:6, barPercentage:.7}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true, ticks:{precision:0}, grid:{color:MM.alpha("#888888",.15)}, border:{display:false}}, y:noGrid}}}));
+
+  if (D.mahallalar) MM.chart("mahChart", p => ({type:"bar", data:{labels:D.mahallalar.labels, datasets:[
+      {label:"Temir daftar", data:D.mahallalar.td, backgroundColor:p.saffron, borderRadius:4},
+      {label:"Yoshlar daftari", data:D.mahallalar.yd, backgroundColor:p.accent, borderRadius:4},
+      {label:"Ayollar daftari", data:D.mahallalar.ad, backgroundColor:p.c4, borderRadius:4},
+      {label:"Kam ta'minlangan", data:D.mahallalar.kt, backgroundColor:p.c3, borderRadius:4}]},
+    options:{maintainAspectRatio:false, interaction:{mode:"index", intersect:false}, plugins:{legend:{position:"bottom"}},
+      scales:{x:{stacked:true, ...noGrid}, y:{stacked:true, beginAtZero:true, ticks:{precision:0}, grid:{color:MM.alpha("#888888",.15)}, border:{display:false}}}}}));
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if user.is_xodim %}Hujjatlar reyestri{% else %}Hujjatlarim{% endif %}{% endblock %}
+{% block content %}
+<div class="stack">
+<div><div class="eyebrow">{% if user.is_xodim %}{% if user.is_admin %}Barcha mahallalar{% else %}{{ user.mahalla }}{% endif %}{% else %}Shaxsiy kabinet{% endif %}</div>
+  <h1>{% if user.is_xodim %}Hujjatlar reyestri{% else %}Hujjatlarim{% endif %}</h1>
+  <p class="sub" style="margin-top:6px;max-width:72ch">{% if user.is_xodim %}Mahalla hujjatlari (yettilik bayonnomalari, Temir daftar ro'yxatlari, qarorlar) va fuqarolar kartochkalari, murojaatlar hamda kredit arizalariga biriktirilgan barcha fayllar.{% else %}Ijtimoiy holatingizni tasdiqlash va arizalaringiz uchun hujjatlar. Bu yerga yuklangan fayllarni faqat siz va mahallangiz yettiligi ko'radi.{% endif %}</p></div>
+<div class="grid-2">
+  <div class="stack">
+    <form class="filters" method="get">
+      <input type="search" name="q" value="{{ f.q }}" placeholder="Hujjat nomi{% if user.is_xodim %} yoki fuqaro{% endif %}" aria-label="Qidirish">
+      <select name="tur" aria-label="Turi"><option value="">Barcha turlar</option>{% for v, l in turlar %}<option value="{{ v }}" {% if f.tur == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      <select name="bogliq" aria-label="Bog'liqlik"><option value="">Hammasi</option>
+        {% if user.is_xodim %}<option value="mahalla" {% if f.bogliq == "mahalla" %}selected{% endif %}>Mahalla hujjatlari</option>{% endif %}
+        <option value="fuqaro" {% if f.bogliq == "fuqaro" %}selected{% endif %}>Fuqaro kartochkasi</option>
+        <option value="murojaat" {% if f.bogliq == "murojaat" %}selected{% endif %}>Murojaatlar</option>
+        <option value="ariza" {% if f.bogliq == "ariza" %}selected{% endif %}>Kredit arizalari</option></select>
+      <button class="btn">Saralash</button>
+    </form>
+    <div class="panel">{% include "hujjat/_list.html" with show_bogliq=True empty_text="Shartlarga mos hujjat yo'q." %}</div>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="panel form" style="grid-template-columns:1fr" novalidate>{% csrf_token %}
+    <div><div class="eyebrow">Yangi hujjat</div><h2>Reyestrga yuklash</h2></div>
+    {% include "partials/nonfield.html" %}
+    {% include "partials/field.html" with f=form.fayl cls="file-input" %}
+    {% include "partials/field.html" with f=form.tur %}
+    {% include "partials/field.html" with f=form.nomi %}
+    {% if form.fuqaro %}{% include "partials/field.html" with f=form.fuqaro %}{% endif %}
+    {% include "partials/field.html" with f=form.izoh %}
+    {% if form.ichki %}{% include "partials/field.html" with f=form.ichki %}{% endif %}
+    <div class="form-actions"><button class="btn primary">Yuklash</button></div>
+  </form>
+</div>
+</div>
+{% endblock %}

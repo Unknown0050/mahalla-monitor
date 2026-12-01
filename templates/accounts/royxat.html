@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Ro'yxatdan o'tish{% endblock %}
+{% block content %}
+<div class="auth wide stack">
+  <div><div class="eyebrow">Fuqaro sifatida</div><h1>Ro'yxatdan o'tish</h1></div>
+  <form method="post" class="panel form" novalidate>{% csrf_token %}
+    <div class="tuzoq" aria-hidden="true"><label for="id_veb_sayt">Veb-sayt</label><input id="id_veb_sayt" name="veb_sayt" tabindex="-1" autocomplete="off"></div>
+    {% include "partials/nonfield.html" %}
+    {% include "partials/field.html" with f=form.last_name %}
+    {% include "partials/field.html" with f=form.first_name %}
+    {% include "partials/field.html" with f=form.otasining_ismi %}
+    {% include "partials/field.html" with f=form.jins %}
+    {% include "partials/field.html" with f=form.tugilgan_sana %}
+    {% include "partials/field.html" with f=form.telefon %}
+    {% include "partials/field.html" with f=form.mahalla %}
+    {% include "partials/field.html" with f=form.manzil %}
+    <div class="fieldset-title"><h3>Oila</h3><p class="sub" style="margin-top:4px">«Temir daftar», «Yoshlar daftari», «Ayollar daftari» davlat ro'yxati asosida mahalla yettiligi tomonidan belgilanadi — bu yerda belgilash shart emas.</p></div>
+    {% include "partials/field.html" with f=form.oila_azolari %}
+    <div class="fieldset-title"><h3>Kirish ma'lumotlari</h3></div>
+    {% include "partials/field.html" with f=form.username cls="full" %}
+    {% include "partials/field.html" with f=form.password1 %}
+    {% include "partials/field.html" with f=form.password2 %}
+    <div class="field full">
+      <label class="consent"><input type="checkbox" name="rozilik" value="on" {% if form.rozilik.value %}checked{% endif %} required> <span>Ism-familiyam, telefon raqamim, manzilim va murojaatlarim mahalla yettiligi tomonidan murojaatlarni ko'rib chiqish va ijtimoiy yordam ko'rsatish uchun qayta ishlanishiga <b>roziman</b>. <a href="{% url 'maxfiylik' %}" target="_blank">Maxfiylik siyosati</a></span></label>
+      {% if form.rozilik.errors %}<ul class="errlist">{% for e in form.rozilik.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="form-actions"><a class="btn ghost" href="{% url 'login' %}">Akkauntim bor</a><button class="btn primary">Ro'yxatdan o'tish</button></div>
+  </form>
+</div>
+{% endblock %}

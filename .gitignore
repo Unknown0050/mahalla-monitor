@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+db.sqlite3
+media/
+staticfiles/
+.env
+.venv/
+logs/
+zaxira/
+.coverage
+htmlcov/
+*.sqlite3-journal

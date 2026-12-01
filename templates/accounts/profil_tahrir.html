@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Profilni tahrirlash{% endblock %}
+{% block content %}
+<div class="auth wide stack">
+  <div class="spread"><div><div class="eyebrow"><a href="{% url 'profil' %}">Profil</a> · {{ user.username }}</div><h1>Ma'lumotlarni tahrirlash</h1></div></div>
+  <form method="post" class="panel form" novalidate>{% csrf_token %}
+    {% include "partials/nonfield.html" %}
+    {% include "partials/field.html" with f=form.last_name %}
+    {% include "partials/field.html" with f=form.first_name %}
+    {% include "partials/field.html" with f=form.otasining_ismi %}
+    {% include "partials/field.html" with f=form.jins %}
+    {% include "partials/field.html" with f=form.tugilgan_sana %}
+    {% include "partials/field.html" with f=form.telefon %}
+    {% if form.mahalla %}{% include "partials/field.html" with f=form.mahalla %}{% endif %}
+    {% include "partials/field.html" with f=form.manzil %}
+    {% if not user.is_xodim %}
+    <div class="fieldset-title"><h3>Oila</h3><p class="sub" style="margin-top:4px">Daftarlardagi holatingizni mahalla yettiligi belgilaydi, uni bu yerda o'zgartirib bo'lmaydi.</p></div>
+    {% include "partials/field.html" with f=form.oila_azolari %}
+    {% endif %}
+    <div class="form-actions"><a class="btn ghost" href="{% url 'profil' %}">Bekor qilish</a><button class="btn primary">Saqlash</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Daftar takliflari{% endblock %}
+{% block content %}
+<div class="stack">
+<div><div class="eyebrow"><a href="{% url 'fuqarolar' %}">Fuqarolar</a> · {% if user.is_admin %}barcha mahallalar{% else %}{{ user.mahalla }}{% endif %}</div>
+  <h1>Daftar takliflari</h1>
+  <p class="sub" style="margin-top:6px;max-width:74ch">«Temir daftar», «Yoshlar daftari» va «Ayollar daftari»ga kiritish yoki chiqarish bo'yicha takliflar. «Temir daftar» takliflari 5 kunda (shoshilinch holatda 1 kunda), «Ayollar daftari» — 9 ish kunida ko'riladi. Ijtimoiy reyestr (kam ta'minlangan oila) holatini davlat tizimi belgilaydi — mahalla uni ma'lumotnoma bilan qayd etadi. Mahalla raisi qaror qiladi: <b>o'z tavsiyasi bilan</b> yoki <b>yettilik kelishuvi bilan</b> (kamida {{ kvorum }} a'zo ovoz beradi, oddiy ko'pchilik, ovozlar teng bo'lsa rais ovozi hal qiluvchi).</p></div>
+
+<section class="stack">
+  <h2>Qaror kutayotganlar · {{ kutilayotgan|length }}</h2>
+  {% for t in kutilayotgan %}
+  <article class="tavsiya pending panel">
+    <div class="tv-head"><div><a class="t" href="{% url 'fuqaro' t.fuqaro_id %}#daftar"><b>{{ t.fuqaro.fio }}</b></a>{% if user.is_admin %} <span class="sub">· {{ t.fuqaro.mahalla.nomi }}</span>{% endif %}
+      <div class="sub">{{ t.get_daftar_display }}ga <b>{{ t.get_amal_display|lower }}</b> · {{ t.yaratilgan|date:"d.m.Y" }} · taklif: {{ t.taklif_berdi.get_lavozim_display|default:"tizim" }}{% if t.taklif_berdi %} {{ t.taklif_berdi.fio }}{% endif %}</div></div>
+      <span class="row" style="gap:6px">{% if t.shoshilinch %}<span class="tag mx">Shoshilinch</span>{% endif %}{% if t.muddat %}<span class="tag {% if t.muddati_otgan %}mx{% else %}td{% endif %}">Muddat: {{ t.muddat|date:"d.m.Y" }}{% if t.muddati_otgan %} · o'tgan{% endif %}</span>{% else %}<span class="tag td">Qaror kutmoqda</span>{% endif %}</span></div>
+    <p class="tv-asos">{{ t.asos }}</p>
+    {% if t.ijtimoiy_baho %}<p class="tv-asos"><b>Ijtimoiy xodim bahosi:</b> {{ t.ijtimoiy_baho }}</p>{% endif %}
+    {% if rais_mi %}{% include "partials/daftar_qaror.html" %}{% else %}<p class="sub">Qarorni mahalla raisi qabul qiladi.</p>{% endif %}
+  </article>
+  {% empty %}<div class="panel sub">Qaror kutayotgan taklif yo'q. Taklif fuqaro kartochkasidagi «Davlat daftarlari» bo'limidan kiritiladi.</div>{% endfor %}
+</section>
+
+<section>
+  <div class="panel-head"><h2>So'nggi qarorlar</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fuqaro</th><th>Daftar</th><th>Amal</th><th>Natija</th><th>Qaror turi</th><th>Qaror bergan</th><th class="num">Sana</th></tr></thead>
+    <tbody>{% for t in qarorlar %}
+      <tr><td><a class="t" href="{% url 'fuqaro' t.fuqaro_id %}">{{ t.fuqaro.fio }}</a></td><td>{{ t.get_daftar_display }}</td><td>{{ t.get_amal_display }}</td>
+        <td><span class="pill {% if t.holat == 'tasdiqlandi' %}st-hal{% else %}st-rad{% endif %}">{{ t.get_holat_display }}</span></td>
+        <td>{{ t.get_qaror_turi_display|default:"—" }}{% if t.ha is not None %} <span class="sub">(ha {{ t.ha }}, yo'q {{ t.yoq }})</span>{% endif %}</td>
+        <td class="sub">{{ t.qaror_bergan.fio|default:"—" }}</td><td class="num">{{ t.qaror_vaqt|date:"d.m.Y" }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="empty">Hali qaror qabul qilinmagan.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+</div>
+{% endblock %}

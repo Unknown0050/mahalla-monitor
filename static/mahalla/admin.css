@@ -1,0 +1,117 @@
+/* Mahalla Monitor — boshqaruv paneli (Unfold ustiga) */
+.mm-dash{display:flex;flex-direction:column;gap:20px}
+.mm-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.mm-eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-base-500);margin:0 0 2px}
+.mm-h1{font-size:22px;font-weight:700;color:var(--color-base-900);margin:0;line-height:1.25}
+.dark .mm-h1{color:var(--color-base-100)}
+.mm-h2{font-size:15px;font-weight:600;margin:0 0 10px;color:var(--color-base-900)}
+.dark .mm-h2{color:var(--color-base-100)}
+.mm-quick{display:flex;flex-wrap:wrap;gap:8px}
+.mm-btn{display:inline-flex;gap:6px;align-items:center;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--color-base-200);background:#fff;font-weight:600;font-size:13px;color:var(--color-base-700)}
+.mm-btn .material-symbols-outlined{font-size:18px}
+.mm-btn:hover{border-color:var(--color-primary-400);color:var(--color-primary-700)}
+.mm-btn-primary{background:var(--color-primary-600);border-color:var(--color-primary-600);color:#fff}
+.mm-btn-primary:hover{background:var(--color-primary-700);color:#fff}
+.dark .mm-btn{background:var(--color-base-900);border-color:var(--color-base-700);color:var(--color-base-200)}
+.dark .mm-btn-primary{background:var(--color-primary-600);border-color:var(--color-primary-600);color:#fff}
+
+.mm-card{background:#fff;border:1px solid var(--color-base-200);border-radius:10px;padding:16px;min-width:0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.dark .mm-card{background:var(--color-base-900);border-color:var(--color-base-800)}
+.mm-card.mm-flush{padding:0}
+.mm-card-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.mm-flush .mm-card-head{padding:14px 16px 0}
+.mm-card-head h2{font-size:14px;font-weight:600;margin:0;color:var(--color-base-900)}
+.dark .mm-card-head h2{color:var(--color-base-100)}
+.mm-sub{font-size:12px;color:var(--color-base-500)}
+.mm-strong{font-weight:600;color:var(--color-base-900)}
+.dark .mm-strong{color:var(--color-base-100)}
+a.mm-strong:hover{color:var(--color-primary-600)}
+.mm-link{font-size:13px;font-weight:600;color:var(--color-primary-600)}
+.mm-qizil{color:#dc2626!important}
+.dark .mm-qizil{color:#f87171!important}
+.mm-nowrap{white-space:nowrap}
+
+.mm-kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.mm-kpi-card{display:flex;flex-direction:column;gap:4px;transition:border-color .15s,box-shadow .15s}
+.mm-kpi-card:hover{border-color:var(--color-primary-300);box-shadow:0 4px 14px rgba(16,24,40,.08)}
+.mm-kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mm-kpi-nomi{font-size:12.5px;font-weight:600;color:var(--color-base-500)}
+.mm-kpi-ico{font-size:20px;color:var(--color-primary-600);background:var(--color-primary-50);border-radius:8px;padding:5px}
+.dark .mm-kpi-ico{background:rgba(59,130,246,.15);color:var(--color-primary-400)}
+.mm-kpi-val{font-size:28px;font-weight:700;line-height:1.1;color:var(--color-base-900);font-variant-numeric:tabular-nums}
+.dark .mm-kpi-val{color:var(--color-base-100)}
+.mm-kpi-izoh{font-size:12px;color:var(--color-base-500)}
+.mm-ogoh{border-color:#fecaca}
+.mm-ogoh .mm-kpi-val{color:#dc2626}
+.mm-ogoh .mm-kpi-ico{color:#dc2626;background:#fee2e2}
+.dark .mm-ogoh{border-color:rgba(248,113,113,.35)}
+.dark .mm-ogoh .mm-kpi-val{color:#f87171}
+.dark .mm-ogoh .mm-kpi-ico{background:rgba(248,113,113,.15);color:#f87171}
+
+.mm-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.mm-span-2{grid-column:span 2}
+@media (max-width:1100px){.mm-row{grid-template-columns:minmax(0,1fr)}.mm-span-2{grid-column:auto}}
+
+.mm-bars{display:grid;gap:10px}
+.mm-bar{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:13px}
+.mm-bar-n{color:var(--color-base-700)}
+.dark .mm-bar-n{color:var(--color-base-300)}
+.mm-bar-v{font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-base-900)}
+.dark .mm-bar-v{color:var(--color-base-100)}
+.mm-bar-t{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:var(--color-base-100);overflow:hidden}
+.dark .mm-bar-t{background:var(--color-base-800)}
+.mm-bar-t i{display:block;height:100%;border-radius:3px;background:var(--color-primary-600)}
+
+.mm-table-wrap{overflow-x:auto}
+.mm-table{width:100%;border-collapse:collapse;font-size:13px}
+.mm-table th{text-align:left;font-weight:600;font-size:12px;color:var(--color-base-500);padding:8px 16px;border-bottom:1px solid var(--color-base-200);background:var(--color-base-50)}
+.mm-table td{padding:9px 16px;border-bottom:1px solid var(--color-base-100);vertical-align:middle}
+.mm-table tr:last-child td{border-bottom:0}
+.dark .mm-table th{background:rgba(255,255,255,.02);border-color:var(--color-base-800)}
+.dark .mm-table td{border-color:var(--color-base-800)}
+.mm-ball{display:inline-grid;place-items:center;min-width:34px;height:24px;border-radius:6px;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums;background:var(--color-base-100);color:var(--color-base-600)}
+.mm-favqulodda{background:#dc2626;color:#fff}
+.mm-yuqori{background:#fee2e2;color:#b91c1c}
+.mm-orta{background:#ffedd5;color:#c2410c}
+.dark .mm-ball{background:var(--color-base-800);color:var(--color-base-300)}
+.dark .mm-favqulodda{background:#dc2626;color:#fff}
+.dark .mm-yuqori{background:rgba(248,113,113,.18);color:#fca5a5}
+.dark .mm-orta{background:rgba(251,146,60,.18);color:#fdba74}
+
+.mm-mah{list-style:none;margin:0;padding:4px 0 6px}
+.mm-mah a{display:grid;gap:5px;padding:10px 16px;border-top:1px solid var(--color-base-100)}
+.mm-mah li:first-child a{border-top:0}
+.mm-mah a:hover{background:var(--color-base-50)}
+.dark .mm-mah a{border-color:var(--color-base-800)}
+.dark .mm-mah a:hover{background:rgba(255,255,255,.03)}
+.mm-mah-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+
+/* ro'yxatlardagi qo'shimcha belgilar */
+.mm-mini{font-size:12px;color:var(--color-base-500)}
+
+.mm-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mm-side #content-related{max-width:none!important;min-width:0!important;background:#fff;border-radius:10px}
+.dark .mm-side #content-related{background:var(--color-base-900)}
+.mm-side #recent-actions-module{height:auto!important;max-height:360px}
+/* ro'yxat jadvallari: ixcham qatorlar */
+#result_list td.field-murojaat,#result_list th.column-murojaat{min-width:300px}
+#result_list td.field-foydalanuvchi{min-width:240px}
+#result_list td{white-space:normal}
+#result_list td.field-ball_belgi,#result_list td.field-holat_belgi,#result_list td.field-muddat_belgi,#result_list td.field-qisqa_sana{white-space:nowrap}
+.mm-legend{display:flex;gap:12px;font-size:12px;color:var(--color-base-500)}
+.mm-legend span{display:inline-flex;align-items:center;gap:6px}
+.mm-dot{width:10px;height:10px;border-radius:3px;background:var(--color-primary-600);display:inline-block}
+.mm-dot-2{background:var(--color-primary-300)}
+#result_list td.field-masul_qisqa{white-space:nowrap}
+#result_list td.field-foydalanuvchi{min-width:300px}
+#result_list td.field-qoshilgan,#result_list td.field-mahalla_nomi{white-space:nowrap}
+#result_list td.field-foydalanuvchi p,#result_list td.field-murojaat p{white-space:nowrap}
+
+/* Tizim holati ogohlantirishlari */
+.mm-tizim{display:grid;gap:8px;margin-bottom:16px}
+.mm-ogoh-qator{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:500;border:1px solid}
+.mm-ogoh-qator .material-symbols-outlined{font-size:20px}
+.mm-warning{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.mm-danger{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.dark .mm-warning{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:#fcd34d}
+.dark .mm-danger{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:#fca5a5}

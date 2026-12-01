@@ -1,0 +1,90 @@
+{% extends 'admin/base.html' %}
+{% load i18n unfold %}
+
+{% block title %}Bosh sahifa | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="mm-dash">
+  <div class="mm-head">
+    <div>
+      <p class="mm-eyebrow">{{ mm_bugun|date:"d.m.Y" }} · barcha mahallalar</p>
+      <h1 class="mm-h1">Assalomu alaykum, {{ request.user.first_name|default:request.user.username }}</h1>
+    </div>
+    <div class="mm-quick">
+      <a href="{% url 'hisobot' %}" class="mm-btn"><span class="material-symbols-outlined">summarize</span>Kunlik hisobot</a>
+      <a href="{% url 'xarita' %}" class="mm-btn"><span class="material-symbols-outlined">map</span>Xarita</a>
+      <a href="{% url 'admin:murojaat_murojaat_changelist' %}" class="mm-btn mm-btn-primary"><span class="material-symbols-outlined">inbox</span>Murojaatlar</a>
+    </div>
+  </div>
+
+  {% if mm_tizim.ogohlar %}
+  <div class="mm-tizim">
+    {% for tur, matn in mm_tizim.ogohlar %}<div class="mm-ogoh-qator mm-{{ tur }}"><span class="material-symbols-outlined">{% if tur == "danger" %}error{% else %}warning{% endif %}</span>{{ matn }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="mm-kpi">
+    {% for k in mm_kpi %}
+    <a href="{{ k.url }}" class="mm-card mm-kpi-card{% if k.ogoh and k.qiymat %} mm-ogoh{% endif %}">
+      <span class="mm-kpi-top"><span class="mm-kpi-nomi">{{ k.nomi }}</span><span class="material-symbols-outlined mm-kpi-ico">{{ k.icon }}</span></span>
+      <span class="mm-kpi-val">{{ k.qiymat }}</span>
+      <span class="mm-kpi-izoh">{{ k.izoh }}</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="mm-row">
+    <section class="mm-card mm-span-2">
+      <header class="mm-card-head"><h2>So'nggi 14 kun</h2><span class="mm-legend"><span><i class="mm-dot"></i>Kelgan</span><span><i class="mm-dot mm-dot-2"></i>Hal qilingan</span></span></header>
+      {% component "unfold/components/chart/bar.html" with data=mm_grafik options=mm_grafik_sozlama height=240 %}{% endcomponent %}
+    </section>
+    <section class="mm-card">
+      <header class="mm-card-head"><h2>Ochiq murojaatlar masalalari</h2></header>
+      <div class="mm-bars">
+        {% for t in mm_top %}
+        <div class="mm-bar"><span class="mm-bar-n">{{ t.nomi }}</span><span class="mm-bar-v">{{ t.n }}</span><span class="mm-bar-t"><i style="width:{{ t.foiz }}%"></i></span></div>
+        {% empty %}<p class="mm-sub">Ochiq murojaat yo'q.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="mm-row">
+    <section class="mm-card mm-span-2 mm-flush">
+      <header class="mm-card-head"><h2>Eng ustuvor ochiq murojaatlar</h2><a class="mm-link" href="{% url 'admin:murojaat_murojaat_changelist' %}">Hammasi →</a></header>
+      <div class="mm-table-wrap"><table class="mm-table">
+        <thead><tr><th>Ball</th><th>Murojaat</th><th>Mahalla</th><th>Muddat</th></tr></thead>
+        <tbody>
+        {% for m in mm_ustuvor %}
+          <tr>
+            <td><span class="mm-ball mm-{{ m.ustuvorlik_daraja }}">{{ m.ustuvorlik_bali }}</span></td>
+            <td><a href="{% url 'admin:murojaat_murojaat_change' m.pk %}" class="mm-strong">{{ m.sarlavha|truncatechars:60 }}</a><div class="mm-sub">{{ m.raqam }} · {{ m.get_kategoriya_display }}</div></td>
+            <td class="mm-nowrap">{{ m.mahalla.nomi }}</td>
+            <td class="mm-nowrap{% if m.muddati_otgan %} mm-qizil{% endif %}">{{ m.nazorat_muddati|date:"d.m.Y" }}{% if m.eskalatsiya == 2 %}<div class="mm-sub">hokimlik nazorati</div>{% endif %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="mm-sub">Ochiq murojaat yo'q.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+    <div class="mm-side">
+    <section class="mm-card mm-flush">
+      <header class="mm-card-head"><h2>Mahallalar kesimi</h2></header>
+      <ul class="mm-mah">
+        {% for x in mm_mahallalar %}
+        <li><a href="{{ x.url }}">
+          <span class="mm-mah-top"><span class="mm-strong">{{ x.nomi }}</span><span class="mm-sub">{{ x.ochiq }} ochiq{% if x.otgan %} · <b class="mm-qizil">{{ x.otgan }} kechikkan</b>{% endif %}</span></span>
+          <span class="mm-bar-t" title="Hal qilingan: {{ x.foiz }}%"><i style="width:{{ x.foiz }}%"></i></span>
+          <span class="mm-sub">hal qilingan: {{ x.foiz }}%</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% include "unfold/helpers/history.html" %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

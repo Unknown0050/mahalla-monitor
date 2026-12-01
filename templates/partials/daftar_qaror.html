@@ -1,0 +1,14 @@
+{# Rais uchun qaror formasi: t — DaftarTavsiya #}
+<form method="post" action="{% url 'daftar_qaror' t.pk %}" class="qaror-form">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <input type="text" name="izoh" placeholder="Izoh (ixtiyoriy)" aria-label="Izoh" maxlength="500">
+  <div class="qaror-row">
+    <button class="btn sm primary" name="amal" value="rais" title="Rais o'z tavsiyasi bilan tasdiqlaydi">Rais tavsiyasi bilan</button>
+    <span class="qaror-yettilik">
+      <label>Ha <input type="number" name="ha" min="0" max="7" value="5" aria-label="Ha ovozlar"></label>
+      <label>Yo'q <input type="number" name="yoq" min="0" max="7" value="0" aria-label="Yo'q ovozlar"></label>
+      <button class="btn sm" name="amal" value="yettilik" title="Kamida {{ kvorum }} a'zo ovoz berishi kerak">Yettilik kelishuvi</button>
+    </span>
+    <button class="btn sm ghost" name="amal" value="rad">Rad etish</button>
+  </div>
+</form>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Maxfiylik siyosati{% endblock %}
+{% block content %}
+<article class="panel maxfiylik" style="max-width:820px">
+  <div class="eyebrow">Shaxsga doir ma'lumotlar</div>
+  <h1>Maxfiylik siyosati</h1>
+  <p class="sub" style="margin-top:8px">Mahalla Monitor tizimi shaxsga doir ma'lumotlarni «Shaxsga doir ma'lumotlar to'g'risida»gi Qonun talablariga muvofiq, faqat sub'ektning roziligi bilan qayta ishlaydi.</p>
+
+  <h2>Qanday ma'lumotlar yig'iladi</h2>
+  <ul>
+    <li>Familiya, ism, otasining ismi, tug'ilgan sana, jinsi, telefon raqami, mahalla va yashash manzili.</li>
+    <li>Murojaatlar matni, rasmlari, joylashuvi (agar o'zingiz yuborsangiz) va ko'rib chiqish tarixi.
+      Rasm saqlanishidan oldin undagi yashirin ma'lumotlar (GPS koordinatalar, telefon modeli, suratga olingan vaqt) o'chiriladi.
+      Joyni xaritada belgilamagan bo'lsangiz, rasmdagi koordinatalar muammo joyi sifatida (taxminiy) olinadi — maxfiy murojaatlarda bu qilinmaydi.</li>
+    <li>Kirishlar tarixi (vaqt, IP manzil, brauzer) — hisobingizni begona kirishdan himoya qilish uchun.</li>
+    <li>Davlat daftarlari va Ijtimoiy reyestrdagi holat — faqat mahalla yettiligi qarori yoki rasmiy ma'lumotnoma asosida.</li>
+    {% if TELEGRAM_YOQILGAN %}<li>Telegram botdan foydalansangiz — Telegram chat identifikatori va foydalanuvchi nomi.</li>{% endif %}
+  </ul>
+
+  <h2>Nima uchun</h2>
+  <ul>
+    <li>Murojaatlarni qabul qilish, mas'ul yettilik a'zosiga yo'naltirish, muddatida ko'rib chiqish va natijasini sizga yetkazish.</li>
+    <li>Ijtimoiy yordam, daftarlar va imtiyozli kredit dasturlari bo'yicha mahalla yettiligi ishini tashkil etish.</li>
+    <li>Mahalla infratuzilmasi holatini umumlashtirilgan (shaxssiz) statistika sifatida tahlil qilish.</li>
+  </ul>
+
+  <h2>Kim ko'radi</h2>
+  <ul>
+    <li>Fuqaro — faqat o'z ma'lumotlari, murojaatlari va hujjatlarini.</li>
+    <li>Mahalla yettiligi a'zolari — faqat o'z mahallasi fuqarolarining ma'lumotlarini, xizmat vazifasi doirasida.</li>
+    <li>Oilaviy masalalar va zo'ravonlik bo'yicha maxfiy murojaatlarni faqat mahalla raisi, profilaktika inspektori va mas'ul a'zo ko'radi; ular xaritaga chiqmaydi.</li>
+    <li>Murojaat mahalla darajasida hal bo'lmasa, uning mazmuni tegishli tashkilotga (hokimlik, kommunal korxona va h.k.) yuborilishi mumkin.</li>
+    <li>Boshqa murojaatchilarga sizning ismingiz, matningiz va manzilingiz ko'rsatilmaydi.</li>
+    <li>Yettilik a'zolari lavozimiga qarab profilingizning faqat o'z vazifasiga kerakli bo'limlarini ko'radi
+      (masalan, soliq inspektori davlat daftarlarini ko'rmaydi).</li>
+    <li>Kim qachon ma'lumotlaringizni ochgani jurnalga yoziladi — buni profilingizdagi «Ma'lumotlaringizni kim ko'rdi» bo'limida ko'rasiz.</li>
+  </ul>
+
+  <h2>Saqlash</h2>
+  <ul>
+    <li>Ma'lumotlar tizim serverida saqlanadi; server O'zbekiston hududida joylashtirilishi tavsiya etiladi.</li>
+    <li>Hujjatlar va murojaat rasmlari faqat tizim orqali, kirish huquqi tekshirilgan holda ochiladi — to'g'ridan-to'g'ri havola ishlamaydi.</li>
+    <li>Har kuni shifrlangan zaxira nusxa olinadi.</li>
+    <li>Ikki bosqichli kirish: login va paroldan keyin hisob egasi o'zi qo'ygan ikkinchi parol so'raladi (yettilik a'zolari uchun majburiy, fuqarolar uchun ixtiyoriy). Ikkinchi parol ham asosiy parol kabi faqat qaytarib bo'lmaydigan xesh ko'rinishida saqlanadi. Xohlovchilar qo'shimcha ravishda telefondagi autentifikator ilovasini ulashi mumkin — uning kodi internetsiz hosil bo'ladi va hech qayerga yuborilmaydi.</li>
+    <li>Kim ko'rgani jurnali 3 yil saqlanadi, keyin avtomatik o'chiriladi.</li>
+  </ul>
+
+  <h2>Sizning huquqlaringiz</h2>
+  <ul>
+    <li>O'z ma'lumotlaringizni profil sahifasida ko'rish va tahrirlash.</li>
+    <li>Rozilikni qaytarib olish: <b>Profil → «Rozilikni qaytarib olish va ma'lumotlarni o'chirish»</b>. Shaxsiy ma'lumotlaringiz
+      darhol o'chiriladi; yuborgan murojaatlaringiz mahalla statistikasi uchun anonim holda saqlanadi
+      («Shaxsga doir ma'lumotlar to'g'risida»gi Qonun, 17 va 21-moddalar).</li>
+    <li>Ma'lumotlaringizni kim ko'rganini bilish (profil sahifasida).</li>
+    {% if TELEGRAM_YOQILGAN %}<li>Telegram bildirishnomalarini istalgan vaqtda o'chirish.</li>{% endif %}
+  </ul>
+</article>
+{% endblock %}
