@@ -21,6 +21,8 @@ services:
         value: "0"
       - key: DJANGO_BEHIND_PROXY
         value: "1"
+      - key: DJANGO_IP_SARLAVHA      # Cloudflare qo'yadigan haqiqiy foydalanuvchi IP manzili
+        value: True-Client-IP
       - key: IKKI_BOSQICH_XODIM
         value: "1"
       - key: WEB_CONCURRENCY

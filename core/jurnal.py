@@ -10,12 +10,9 @@ log = logging.getLogger("mahalla")
 
 
 def _ip(request):
-    try:
-        from axes.helpers import get_client_ip_address
+    from .ip import mijoz_ip
 
-        return get_client_ip_address(request) or None
-    except Exception:
-        return request.META.get("REMOTE_ADDR") or None
+    return mijoz_ip(request)
 
 
 def yoz(request, amal, obyekt=None, fuqaro=None, nomi=""):

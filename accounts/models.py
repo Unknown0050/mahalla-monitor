@@ -249,3 +249,49 @@ class ZaxiraKod(models.Model):
     class Meta:
         verbose_name = "Zaxira kod"
         verbose_name_plural = "Zaxira kodlar"
+
+
+class Seans(models.Model):
+    """Hisobga kirgan qurilma (seans): qachon, qaysi IP manzildan, qaysi brauzer va qurilmadan.
+
+    Hisob egasi Profil → «Qurilmalar va kirishlar» bo'limida faol seanslarini ko'radi va begona qurilmani
+    chiqarib yuboradi. Seans yakunlansa, o'sha qurilmadagi keyingi so'rovda hisobdan chiqariladi."""
+
+    class Holat(models.TextChoices):
+        FAOL = "faol", "Faol"
+        CHIQDI = "chiqdi", "O'zi chiqdi"
+        YAKUNLANDI = "yakunlandi", "Boshqa qurilmadan yakunlandi"
+        MUDDAT = "muddat", "Muddati tugadi"
+        MAMUR = "mamur", "Ma'mur yakunladi"
+        PAROL = "parol", "Parol o'zgargani uchun yakunlandi"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="seanslar", verbose_name="Foydalanuvchi")
+    ip = models.GenericIPAddressField("Kirgan IP manzil", null=True, blank=True)
+    oxirgi_ip = models.GenericIPAddressField("Oxirgi IP manzil", null=True, blank=True)
+    user_agent = models.CharField("Brauzer (User-Agent)", max_length=255, blank=True)
+    qurilma = models.CharField("Qurilma", max_length=80, blank=True)
+    ikki_bosqich = models.BooleanField("Ikki bosqich bilan kirgan", default=False)
+    kirgan = models.DateTimeField("Kirgan vaqt", default=timezone.now, db_index=True)
+    oxirgi_faollik = models.DateTimeField("Oxirgi faollik", default=timezone.now)
+    tugagan = models.DateTimeField("Tugagan vaqt", null=True, blank=True)
+    holat = models.CharField("Holat", max_length=12, choices=Holat.choices, default=Holat.FAOL, db_index=True)
+
+    class Meta:
+        verbose_name = "Seans (kirgan qurilma)"
+        verbose_name_plural = "Seanslar (kirgan qurilmalar)"
+        ordering = ["-oxirgi_faollik"]
+        indexes = [models.Index(fields=["user", "holat", "-oxirgi_faollik"])]
+
+    def __str__(self):
+        q = self.qurilma or "noma'lum qurilma"
+        return f"{self.user} · {q} · {self.ip or '—'}"
+
+    @property
+    def hozirgina(self):
+        """Oxirgi 2 daqiqada faol bo'lgan («0 daqiqa oldin» o'rniga «hozirgina»)."""
+        from datetime import timedelta
+        return timezone.now() - self.oxirgi_faollik < timedelta(minutes=2)
+
+    @property
+    def ip_ozgargan(self):
+        return bool(self.oxirgi_ip and self.ip and self.oxirgi_ip != self.ip)

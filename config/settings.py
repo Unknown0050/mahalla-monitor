@@ -96,6 +96,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "accounts.middleware.SessiyaMuddati",
+    "accounts.seans.SeansKuzatuv",
     "accounts.middleware.SozlashMajburiy",
     "axes.middleware.AxesMiddleware",
 ]
@@ -108,7 +109,13 @@ AXES_COOLOFF_TIME = timedelta(minutes=int(os.environ.get("KIRISH_BLOK_DAQIQA", "
 AXES_LOCKOUT_PARAMETERS = "accounts.kirish.bloklash_parametrlari"
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "accounts/bloklangan.html"
-AXES_IPWARE_PROXY_COUNT = int(os.environ.get("DJANGO_PROXY_COUNT", "1" if os.environ.get("DJANGO_BEHIND_PROXY", "1") == "1" and not DEBUG else "0"))
+# Foydalanuvchining haqiqiy IP manzili (core/ip.py): proksi orqasida REMOTE_ADDR — proksining manzili.
+# Render'da (RENDER muhit o'zgaruvchisi bor) Cloudflare qo'yadigan True-Client-IP; Nginx'da X-Forwarded-For.
+PROKSI_SONI = int(os.environ.get("DJANGO_PROXY_COUNT", "1" if os.environ.get("DJANGO_BEHIND_PROXY", "1") == "1" and not DEBUG else "0"))
+MIJOZ_IP_SARLAVHA = os.environ.get("DJANGO_IP_SARLAVHA", "True-Client-IP" if os.environ.get("RENDER") else "")
+AXES_CLIENT_IP_CALLABLE = "core.ip.mijoz_ip"
+AXES_ENABLE_ACCESS_FAILURE_LOG = True        # har bir muvaffaqiyatsiz urinish (Profil'da egasiga ko'rsatiladi)
+AXES_ACCESS_FAILURE_LOG_PER_USER_LIMIT = 300
 AXES_ENABLED = not TESTDA  # testlarda client.login() so'rovsiz ishlaydi; axes testlari o'zi yoqadi
 
 ROOT_URLCONF = "config.urls"

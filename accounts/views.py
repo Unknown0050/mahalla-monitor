@@ -99,13 +99,11 @@ def profil(request):
                 "yoqilgan": dj.TELEGRAM_YOQILGAN}
     xavfsizlik = {"faol": ib.kerak(u), "parol": ib.parol_bor(u), "ilova": ib.ilova_bor(u),
                   "majburiy": ib.majburiy(u), "zaxira": ib.zaxira_qoldi(u)}
-    from axes.models import AccessLog
     from core.models import KorishJurnali
 
     kim_kordi = KorishJurnali.objects.filter(fuqaro=u).only("vaqt", "lavozim", "amal", "obyekt_turi")[:15] if not u.is_xodim else None
-    kirishlar = AccessLog.objects.filter(username=u.username).order_by("-attempt_time").only("attempt_time", "ip_address", "user_agent")[:5]
     return render(request, "accounts/profil.html", {
-        "telegram": telegram, "xavfsizlik": xavfsizlik, "kim_kordi": kim_kordi, "kirishlar": kirishlar,
+        "telegram": telegram, "xavfsizlik": xavfsizlik, "kim_kordi": kim_kordi, "qurilmalar": _qurilmalar(request),
         "kredit": kredit, "daftar_qarorlar": daftar_qarorlar,
         "yosh": yosh, "faoliyat": faoliyat,
         "toliq_pct": round(toldirilgan / len(maydonlar) * 100), "yetishmaydi": yetishmaydi,
@@ -132,6 +130,57 @@ def rozilik_qaytar(request):
     logout(request)
     messages.success(request, "Shaxsiy ma'lumotlaringiz o'chirildi. Murojaatlaringiz statistika uchun anonim holda saqlanadi.")
     return redirect("home")
+
+
+def _qurilmalar(request):
+    """Profil → «Qurilmalar va kirishlar»: faol seanslar, oxirgi kirishlar va muvaffaqiyatsiz urinishlar."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from .models import Seans
+    from .seans import faol_seanslar
+
+    u = request.user
+    joriy = getattr(request, "seans", None)
+    if demo.himoyalangan(u):
+        # umumiy demo hisob: boshqa ko'ruvchilarning qurilmasi va IP manzili ko'rsatilmaydi
+        return {"faol": [joriy] if joriy else [], "tarix": [], "xatolar": [], "joriy": joriy, "demo": True}
+    faol = sorted(faol_seanslar(u)[:20], key=lambda s: (s.pk != getattr(joriy, "pk", None), -s.oxirgi_faollik.timestamp()))
+    tarix = list(Seans.objects.filter(user=u).exclude(pk__in=[s.pk for s in faol])[:10])
+    try:
+        from axes.models import AccessFailureLog
+        xatolar = list(AccessFailureLog.objects.filter(username=u.username, attempt_time__gte=timezone.now() - timedelta(days=30))
+                       .order_by("-attempt_time").only("attempt_time", "ip_address", "user_agent", "locked_out")[:8])
+    except Exception:
+        xatolar = []
+    for x in xatolar:
+        from .seans import qurilma_nomi
+        x.qurilma = qurilma_nomi(x.user_agent)
+    return {"faol": faol, "tarix": tarix, "xatolar": xatolar, "joriy": joriy, "demo": False}
+
+
+@login_required
+def seans_yakunla(request, pk=None):
+    """Bitta begona qurilmani (pk) yoki shu qurilmadan boshqa hammasini (pk=None) hisobdan chiqaradi."""
+    from .models import Seans
+    from .seans import yakunla
+
+    if request.method != "POST":
+        return redirect("/profil/#qurilmalar")
+    u = request.user
+    if demo.himoyalangan(u):
+        messages.error(request, "Demo hisobida boshqa qurilmalarni chiqarib bo'lmaydi — undan boshqa ko'ruvchilar ham foydalanmoqda.")
+        return redirect("/profil/#qurilmalar")
+    joriy = getattr(getattr(request, "seans", None), "pk", None)
+    qs = Seans.objects.filter(user=u).exclude(pk=joriy)
+    if pk is not None:
+        qs = qs.filter(pk=pk)
+    n = yakunla(qs, Seans.Holat.YAKUNLANDI)
+    if n:
+        messages.success(request, f"{n} ta qurilma hisobdan chiqarildi. Begona qurilma bo'lsa, parolni ham almashtiring."
+                         if pk is None else "Qurilma hisobdan chiqarildi. Bu siz bo'lmasangiz — parolni ham almashtiring.")
+    return redirect("/profil/#qurilmalar")
 
 
 @login_required
@@ -209,7 +258,13 @@ class ParolOzgartirish(SuccessMessageMixin, PasswordChangeView):
         if u.ikkinchi_parol and check_password(form.cleaned_data.get("new_password1") or "", u.ikkinchi_parol):
             form.add_error("new_password1", "Yangi parol ikkinchi parolingizdan farqli bo'lishi kerak.")
             return self.form_invalid(form)
-        return super().form_valid(form)
+        javob = super().form_valid(form)
+        # Django boshqa qurilmalardagi sessiyalarni parol o'zgargach o'zi bekor qiladi — ro'yxatda ham yopamiz
+        from .models import Seans
+        from .seans import yakunla
+        joriy = getattr(getattr(self.request, "seans", None), "pk", None)
+        yakunla(Seans.objects.filter(user=u).exclude(pk=joriy), Seans.Holat.PAROL)
+        return javob
 
 
 
@@ -236,6 +291,7 @@ def kirish_tasdiq(request):
             togri, xabar = ib.tekshir(user, kod=request.POST.get("kod", ""), ikkinchi=request.POST.get("ikkinchi", ""))
         if togri:
             request.session.pop(SESSIYA, None)
+            request._ikki_bosqich = True   # seans ro'yxatida «ikki bosqich bilan kirgan» deb belgilanadi
             login(request, user, backend=d["backend"])
             if xabar == "zaxira":
                 qoldi = ib.zaxira_qoldi(user)

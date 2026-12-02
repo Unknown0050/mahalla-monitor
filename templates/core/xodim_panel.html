@@ -6,6 +6,7 @@
   <div><div class="eyebrow">{% if user.is_admin %}Barcha mahallalar{% else %}{{ user.mahalla }}{% endif %} · {{ user.get_lavozim_display|default:"Ma'mur" }}</div><h1>Mahalla yettiligi paneli</h1></div>
   <a class="btn primary" href="{% url 'murojaat:boshqaruv' %}?{% if user.lavozim %}masul=men&amp;{% endif %}holat=ochiq">Mening navbatim</a>
 </div>
+{% include "partials/yangi_kirish.html" %}
 
 {% if rol %}
 <section class="role-card">

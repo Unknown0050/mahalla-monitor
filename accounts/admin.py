@@ -8,7 +8,7 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 
 from telegram_bot.models import TelegramProfil
 
-from .models import DaftarTavsiya, User
+from .models import DaftarTavsiya, Seans, User
 
 ROL_RANG = {"fuqaro": "", "xodim": "primary", "admin": "danger"}
 TAVSIYA_RANG = {"kutilmoqda": "warning", "tasdiqlandi": "success", "rad": "danger"}
@@ -83,7 +83,15 @@ class FoydalanuvchiAdmin(JurnalMixin, UserAdmin, ModelAdmin):
                                                             ("daftar_tasdiqlangan", "tasdiqlagan", "tasdiqlangan_vaqt"))}),
         ("Huquqlar", {"classes": ["tab"], "fields": (("is_active", "is_staff", "is_superuser"), "ikki_bosqich", "groups", "user_permissions")}),
     )
-    actions = ["ikki_bosqich_tikla", "anonimlashtir_amal"]
+    actions = ["seanslarni_yakunla", "ikki_bosqich_tikla", "anonimlashtir_amal"]
+
+    @action(description="Barcha qurilmalardan chiqarish (hisob buzilgan deb gumon qilinsa)")
+    def seanslarni_yakunla(self, request, queryset):
+        from . import demo
+        from .seans import yakunla
+
+        n = yakunla(Seans.objects.filter(user__in=demo.himoyasiz(queryset)), Seans.Holat.MAMUR)
+        self.message_user(request, f"{n} ta seans yakunlandi — bu qurilmalar keyingi so'rovda hisobdan chiqariladi.")
     add_fieldsets = (
         (None, {"classes": ("wide",), "fields": ("username", "password1", "password2", ("rol", "lavozim"), "mahalla",
                                                  ("last_name", "first_name"), "telefon")}),
@@ -164,3 +172,33 @@ class DaftarTavsiyaAdmin(JurnalMixin, ModelAdmin):
         if not obj.muddat:
             return "ok", "—"
         return ("otgan" if obj.muddati_otgan else "ok"), obj.muddat.strftime("%d.%m.%Y")
+
+
+@admin.register(Seans)
+class SeansAdmin(ModelAdmin):
+    """Kirgan qurilmalar jurnali (faqat ko'rish). Seansni yakunlash — amal orqali."""
+
+    list_display = ("user", "qurilma", "ip", "oxirgi_ip", "kirgan", "oxirgi_faollik", "holat", "ikki_bosqich")
+    list_filter = (("holat", ChoicesDropdownFilter), "ikki_bosqich", ("kirgan", RangeDateFilter))
+    list_filter_submit = True
+    search_fields = ("user__username", "user__last_name", "ip", "oxirgi_ip", "qurilma")
+    readonly_fields = [f.name for f in Seans._meta.fields]
+    date_hierarchy = "kirgan"
+    list_per_page = 50
+    actions = ["yakunla_amal"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    @action(description="Tanlangan seanslarni yakunlash (qurilmani hisobdan chiqarish)")
+    def yakunla_amal(self, request, queryset):
+        from . import demo
+        from .seans import yakunla
+
+        if demo.yoqilgan():
+            queryset = queryset.exclude(user__username__regex=demo.NAMUNA_LOGIN)
+        n = yakunla(queryset, Seans.Holat.MAMUR)
+        self.message_user(request, f"{n} ta seans yakunlandi.")

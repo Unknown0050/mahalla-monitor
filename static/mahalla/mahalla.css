@@ -795,3 +795,13 @@ details>summary{cursor:pointer;font-weight:600}
 .demo-tanla{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
 .demo-tanla:hover{border-color:var(--accent)}
 .demo-tanla span{color:var(--muted);font-size:13px}
+.seans-royxat{display:grid;gap:8px;margin:6px 0 12px}
+.seans{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.seans.joriy{border-color:var(--accent)}
+.seans-ikon{color:var(--muted);display:flex}
+.seans-matn{flex:1;min-width:0}
+.seans-matn .tag{margin-left:6px}
+.seans-matn .sub{margin-top:2px;overflow-wrap:anywhere}
+.xato-urinish{margin:4px 0 10px}
+.yangi-kirish{margin-bottom:10px}
+@media (max-width:520px){.seans{flex-wrap:wrap}.seans form{width:100%}.seans form .btn{width:100%}}

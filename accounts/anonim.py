@@ -24,6 +24,15 @@ def anonimlashtir(user, kim=None, sabab="rozilik qaytarib olindi"):
         tg.delete()
     TgUlashKodi.objects.filter(user=user).delete()
     ZaxiraKod.objects.filter(user=user).delete()
+    # kirishlar tarixi (IP manzil, qurilma) ham shaxsga doir ma'lumot
+    from accounts.models import Seans
+    Seans.objects.filter(user=user).delete()
+    try:
+        from axes.models import AccessAttempt, AccessFailureLog, AccessLog
+        for m in (AccessLog, AccessFailureLog, AccessAttempt):
+            m.objects.filter(username=user.username).delete()
+    except Exception:
+        pass
 
     user.username = f"anonim-{user.pk}-{secrets.token_hex(3)}"
     user.first_name = "Anonim"

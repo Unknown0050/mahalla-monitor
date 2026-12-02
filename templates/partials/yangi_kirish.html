@@ -1,0 +1,7 @@
+{% if YANGI_KIRISHLAR %}
+<div class="status-box warn yangi-kirish">
+  <b>Hisobingizga boshqa qurilmadan kirildi</b>
+  <span>Shu qurilmada kirganingizdan keyin: {% for s in YANGI_KIRISHLAR %}{{ s.qurilma }}{% if s.ip %}, IP {{ s.ip }}{% endif %}, {{ s.kirgan|date:"d.m H:i" }}{% if not forloop.last %}; {% endif %}{% endfor %}.
+  Bu siz bo'lmasangiz — <a href="{% url 'profil' %}#qurilmalar">Profil → Qurilmalar</a> bo'limida chiqarib yuboring va parolni almashtiring.</span>
+</div>
+{% endif %}

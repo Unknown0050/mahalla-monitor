@@ -53,8 +53,25 @@ def _tozalash():
 
         n["axes"] = AccessAttempt.objects.filter(attempt_time__lt=hozir - timedelta(days=30)).delete()[0]
         AccessLog.objects.filter(attempt_time__lt=hozir - timedelta(days=settings.JURNAL_SAQLASH_KUN)).delete()
+        from axes.models import AccessFailureLog
+        AccessFailureLog.objects.filter(attempt_time__lt=hozir - timedelta(days=90)).delete()
     except Exception:
         pass
+    try:
+        # kirgan qurilmalar: muddati o'tgan seanslar yopiladi, eski yozuvlar o'chiriladi
+        from django.db.models import Q
+
+        from accounts.models import Seans
+        from accounts.seans import yakunla
+
+        n["seans_yopildi"] = yakunla(Seans.objects.filter(
+            Q(user__rol__in=["xodim", "admin"]) | Q(user__is_superuser=True),
+            oxirgi_faollik__lt=hozir - timedelta(minutes=settings.SESSIYA_XODIM_HARAKATSIZ_DAQIQA)), Seans.Holat.MUDDAT)
+        n["seans_yopildi"] += yakunla(Seans.objects.filter(oxirgi_faollik__lt=hozir - timedelta(seconds=settings.SESSION_COOKIE_AGE)),
+                                      Seans.Holat.MUDDAT)
+        n["seans"] = Seans.objects.filter(kirgan__lt=hozir - timedelta(days=settings.JURNAL_SAQLASH_KUN)).delete()[0]
+    except Exception:
+        log.exception("Seanslarni tozalashda xato")
     try:
         from core.models import KorishJurnali
 

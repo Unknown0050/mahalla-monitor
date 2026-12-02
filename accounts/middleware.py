@@ -22,6 +22,7 @@ class SessiyaMuddati:
             oxirgi = s.get("_xodim_oxirgi") or hozir
             if (hozir - oxirgi > settings.SESSIYA_XODIM_HARAKATSIZ_DAQIQA * 60
                     or hozir - boshlangan > settings.SESSIYA_XODIM_SOAT * 3600):
+                request._seans_sabab = "muddat"
                 logout(request)
                 messages.info(request, "Xavfsizlik uchun sessiya yakunlandi. Qaytadan kiring.")
                 return redirect(reverse("xodim_login") + "?" + urlencode({"next": request.get_full_path()}))

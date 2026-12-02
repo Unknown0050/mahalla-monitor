@@ -10,7 +10,7 @@ from core.models import Mahalla
 P = "Mahalla2026!"
 
 
-@override_settings(AXES_ENABLED=True, AXES_IPWARE_PROXY_COUNT=0)
+@override_settings(AXES_ENABLED=True, PROKSI_SONI=0, MIJOZ_IP_SARLAVHA="")
 class KirishChekloviTest(TestCase):
     def setUp(self):
         m = Mahalla.objects.create(nomi="A", tuman="B")

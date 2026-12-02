@@ -147,6 +147,52 @@
     {% endif %}
   </div>
 
+  <div class="panel" id="qurilmalar">
+    <div class="panel-head"><div><h2>Qurilmalar va kirishlar</h2><span class="sub">hisobingiz qaysi qurilmalarda ochiq, qachon va qaysi IP manzildan kirilgan</span></div>
+      {% if not qurilmalar.demo and qurilmalar.faol|length > 1 %}
+      <form method="post" action="{% url 'seanslar_yakunla' %}">{% csrf_token %}<button class="btn sm chiqish">Boshqa barcha qurilmalardan chiqish</button></form>
+      {% endif %}
+    </div>
+    {% include "partials/yangi_kirish.html" %}
+    <ul class="plain seans-royxat">
+      {% for s in qurilmalar.faol %}
+      <li class="seans{% if s.pk == qurilmalar.joriy.pk %} joriy{% endif %}">
+        <div class="seans-ikon" aria-hidden="true">{% if "iPhone" in s.qurilma or "Android" in s.qurilma or "iPad" in s.qurilma %}<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>{% else %}<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19"/></svg>{% endif %}</div>
+        <div class="seans-matn">
+          <b>{{ s.qurilma|default:"Noma'lum qurilma" }}</b>
+          {% if s.pk == qurilmalar.joriy.pk %}<span class="tag ok">shu qurilma</span>{% endif %}
+          {% if s.ikki_bosqich %}<span class="tag">ikki bosqich bilan</span>{% endif %}
+          <div class="sub">IP <span class="mono">{{ s.oxirgi_ip|default:"—" }}</span>{% if s.ip_ozgargan %} (kirganda <span class="mono">{{ s.ip }}</span>){% endif %}
+            · kirgan {{ s.kirgan|date:"d.m.Y H:i" }} · oxirgi faollik {% if s.pk == qurilmalar.joriy.pk %}hozir{% elif s.hozirgina %}hozirgina{% else %}{{ s.oxirgi_faollik|timesince }} oldin{% endif %}</div>
+        </div>
+        {% if s.pk != qurilmalar.joriy.pk and not qurilmalar.demo %}
+        <form method="post" action="{% url 'seans_yakunla' s.pk %}">{% csrf_token %}<button class="btn sm">Chiqarish</button></form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if qurilmalar.demo %}
+      <p class="sub">Bu umumiy demo hisob: boshqa ko'ruvchilarning qurilmalari va IP manzillari ko'rsatilmaydi. To'liq ro'yxatni ko'rish uchun o'zingiz ro'yxatdan o'ting.</p>
+    {% endif %}
+    {% if qurilmalar.xatolar %}
+    <details class="xato-urinish" open><summary><b>Muvaffaqiyatsiz kirish urinishlari</b> — so'nggi 30 kunda {{ qurilmalar.xatolar|length }} ta</summary>
+      <div class="table-wrap"><table><thead><tr><th>Vaqt</th><th>IP manzil</th><th>Qurilma</th><th></th></tr></thead><tbody>
+        {% for x in qurilmalar.xatolar %}<tr><td class="mono">{{ x.attempt_time|date:"d.m.Y H:i" }}</td><td class="mono">{{ x.ip_address|default:"—" }}</td><td>{{ x.qurilma }}</td><td>{% if x.locked_out %}<span class="tag mx">bloklandi</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <p class="sub">Bu urinishlarni siz qilmagan bo'lsangiz, kimdir parolingizni taxmin qilmoqchi bo'lgan. Parolingiz murakkab ekaniga ishonch hosil qiling va ikkinchi parol qo'ying.</p>
+    </details>
+    {% endif %}
+    {% if qurilmalar.tarix %}
+    <details><summary>Oxirgi kirishlar tarixi</summary>
+      <div class="table-wrap"><table><thead><tr><th>Kirgan</th><th>Qurilma</th><th>IP manzil</th><th>Holat</th></tr></thead><tbody>
+        {% for s in qurilmalar.tarix %}<tr><td class="mono">{{ s.kirgan|date:"d.m.Y H:i" }}</td><td>{{ s.qurilma }}</td><td class="mono">{{ s.ip|default:"—" }}</td>
+          <td>{% if s.holat == "faol" %}Muddati tugagan{% else %}{{ s.get_holat_display }}{% endif %}{% if s.tugagan %} · {{ s.tugagan|date:"d.m H:i" }}{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </details>
+    {% endif %}
+    <p class="sub" style="margin-top:10px">Tanimagan qurilma yoki IP manzilni ko'rsangiz — uni chiqaring va darhol parolni almashtiring (parol o'zgarganda boshqa barcha qurilmalar avtomatik chiqariladi).</p>
+  </div>
+
   {% if kim_kordi is not None %}
   <div class="panel" id="kim-kordi">
     <div class="panel-head"><div><h2>Ma'lumotlaringizni kim ko'rdi</h2><span class="sub">mahalla yettiligi a'zolari ma'lumotlaringizni ochganda shu yerda ko'rinadi</span></div></div>
@@ -168,12 +214,7 @@
       <dt>Oxirgi kirish</dt><dd>{{ user.last_login|date:"d.m.Y H:i"|default:"—" }}</dd>
       <dt>Parol</dt><dd><a href="{% url 'parol' %}">O'zgartirish</a></dd>
     </dl>
-    {% if kirishlar %}
-    <details style="margin-top:12px"><summary>Oxirgi kirishlar</summary>
-      <ul class="plain" style="margin-top:8px">{% for k in kirishlar %}<li class="sub"><span class="mono">{{ k.attempt_time|date:"d.m.Y H:i" }}</span> · {{ k.ip_address|default:"—" }} · {{ k.user_agent|truncatechars:40 }}</li>{% endfor %}</ul>
-      <p class="sub">Tanimagan kirishni ko'rsangiz — darhol parolni almashtiring.</p>
-    </details>
-    {% endif %}
+      <dt>Qurilmalar</dt><dd><a href="#qurilmalar">{{ qurilmalar.faol|length }} ta faol</a></dd>
     <p class="sub" style="margin-top:14px">{% if user.is_xodim %}Fuqarolarning shaxsiy ma'lumotlarini faqat xizmat vazifasi doirasida ishlating va boshqalarga oshkor qilmang.{% else %}Ma'lumotlaringizni faqat siz va mahallangiz yettiligi ko'radi.{% endif %}</p>
     <form method="post" action="{% url 'logout' %}" class="chiqish-blok">{% csrf_token %}
       <div><b>Hisobdan chiqish</b><div class="sub">Begona yoki umumiy qurilmadan foydalangan bo'lsangiz, albatta chiqing.</div></div>

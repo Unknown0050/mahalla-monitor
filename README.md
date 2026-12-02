@@ -177,6 +177,16 @@ Har bir sahifa faqat o'z rolidagi foydalanuvchini kiritadi. Xodim hisoblarini ma
 - `/admin/login/` ham xodim kirish sahifasiga yo'naltiriladi — ikkinchi bosqichni chetlab o'tib bo'lmaydi.
 - Ikkinchi parol ham, zaxira kodlar ham yo'qolsa: ma'mur `/admin/` → Foydalanuvchilar → «Ikki bosqichli kirishni qayta tiklash» — foydalanuvchi keyingi kirishda yangi ikkinchi parol qo'yadi.
 
+### Qurilmalar, IP manzil va sessiya
+
+- **Kirgan qurilmalar** (`accounts.Seans`, `accounts/seans.py`): har kirishda IP manzil, brauzer va qurilma turi (masalan «Chrome · Windows», «Safari · iPhone»), ikki bosqich bilan kirganmi, kirgan va oxirgi faollik vaqti, oxirgi IP (o'zgarsa ko'rinadi) yoziladi.
+- **Profil → «Qurilmalar va kirishlar»:** faol qurilmalar ro'yxati («shu qurilma» belgisi bilan), begona qurilmani **«Chiqarish»** yoki **«Boshqa barcha qurilmalardan chiqish»** (o'sha qurilma keyingi so'rovda hisobdan chiqariladi), so'nggi 30 kundagi muvaffaqiyatsiz kirish urinishlari (vaqt, IP, qurilma), kirishlar tarixi.
+- Shu qurilmada kirgandan keyin hisobga boshqa qurilmadan kirilsa, kabinet va panelda **ogohlantirish** chiqadi.
+- Parol o'zgarganda boshqa barcha qurilmalar avtomatik chiqariladi. Ma'mur: `/admin/` → «Seanslar» (qidiruv IP va login bo'yicha) va foydalanuvchilar ro'yxatida «Barcha qurilmalardan chiqarish» amali.
+- Saqlash: kirishlar 3 yil, muvaffaqiyatsiz urinishlar 90 kun; muddati o'tgan seanslar avtomatik yopiladi. Fuqaro rozilikni qaytarib olsa, uning kirishlar tarixi ham o'chiriladi.
+- **Haqiqiy IP manzil** (`core/ip.py`): proksi orqasida `REMOTE_ADDR` — proksining manzili. Render'da Cloudflare qo'yadigan `True-Client-IP` (`DJANGO_IP_SARLAVHA`, Render'da avtomatik), Nginx orqasida `X-Forwarded-For`ning o'ngdan `DJANGO_PROXY_COUNT`-chi yozuvi olinadi (chapdagilarni foydalanuvchi soxtalashtirishi mumkin). Shu manzil kirishni cheklash (django-axes), kirishlar va ko'rish jurnallarida ishlatiladi. Demo rejimida IP qisqartirib saqlanadi (`84.54.70.0`).
+- **Access/refresh token yo'q — ataylab.** Sayt server tomonida sahifa yasaydi, shuning uchun Django sessiyasi ishlatiladi: brauzerda faqat tasodifiy identifikator (HttpOnly, Secure, SameSite=Lax cookie — JavaScript o'qiy olmaydi), hamma ma'lumot serverda. Vazifasi bo'yicha xuddi shu: xodimda 30 daqiqa harakatsizlikdan keyin tugaydi (access token kabi) va 8 soatdan oshmaydi (refresh token muddati kabi), fuqaroda 14 kun; kirishda identifikator yangilanadi; seansni serverning o'zida darhol bekor qilish mumkin (JWT'da bu qiyin). Access/refresh token alohida mobil ilova yoki tashqi API qilinganda kerak bo'ladi (masalan DRF + SimpleJWT, tokenni aylantirish va qora ro'yxat bilan).
+
 ## Hujjatlar reyestri
 
 - Formatlar: PDF, DOC/DOCX, XLS/XLSX, CSV, TXT, JPG/PNG; 10 MB gacha (`config/settings.py` → `HUJJAT_MAX_MB`, `HUJJAT_KENGAYTMALAR`).
