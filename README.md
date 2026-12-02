@@ -245,13 +245,22 @@ Repozitoriyda tayyor fayllar bor: `render.yaml` (Blueprint), `render-build.sh`, 
 3. Bir necha daqiqada sayt `https://mahalla-monitor-xxxx.onrender.com` manzilida ochiladi (manzil Render panelida ko'rinadi).
 
 **Demo rejimi (`DEMO_REJIM=1`):**
-- Har ishga tushishda `python manage.py demo_tayyorla` bazani yaratadi va namunaviy ma'lumotlarni yuklaydi (~5 soniya): 8 mahalla, 135 foydalanuvchi, 216 murojaat, 7 kredit dasturi va 16 ariza, 12 hujjat, KPI baholari, dublikat nomzodlari.
+- Demo baza **qurish bosqichida** (`render-build.sh` → `demo_tayyorla`) tayyorlanadi va obrazga kiradi. Server uyg'onganda (`render-start.sh` → `demo_tayyorla --tez`) baza qaytadan qurilmaydi: faqat vaqtlar qurilgandan beri o'tgan vaqtga suriladi (bir soniyadan kam), shuning uchun «3 soat oldin kelgan» murojaat bir haftadan keyin ham «3 soat oldin» bo'lib turadi. Ichida: 8 mahalla, 135 foydalanuvchi, 216 murojaat, 7 kredit dasturi va 16 ariza, 12 hujjat, KPI baholari, dublikat nomzodlari.
 - Kirish sahifalarida demo hisoblar ro'yxati chiqadi (bosilsa login va parol o'zi yoziladi). Parol `Mahalla2026!`, xodim va `admin` uchun ikkinchi parol `Demo-2026`.
 - Namunaviy hisoblarning paroli, ikkinchi paroli va xavfsizlik sozlamalarini o'zgartirib bo'lmaydi (aks holda keyingi ko'ruvchi kira olmay qoladi). Bu imkoniyatlarni sinash uchun yangi hisob bilan ro'yxatdan o'ting.
 - Xato parol tufayli bloklash login+IP bo'yicha — begona odam demo hisobni boshqalar uchun bloklay olmaydi.
 - Har sahifa tepasida «Demo» lentasi turadi.
 
-**Bepul tarif cheklovlari:** 15 daqiqa so'rov bo'lmasa server uxlaydi; keyingi ochilish ~1 daqiqa. Disk vaqtinchalik — uyg'onganda baza va yuklangan fayllar boshlang'ich demo holatiga qaytadi. Fon ishchisi (`ishchi`) bepul tarifda yo'q: muddat nazorati va ustuvorlik har ishga tushishda bir marta hisoblanadi. Telegram o'chiq.
+**Bepul tarif cheklovlari:** protsessor ulushi juda kichik (oddiy kompyuterdan ~10 baravar sekin). 15 daqiqa so'rov bo'lmasa server uxlaydi va keyingi ochilishda Render uni qayta ishga tushiradi (~30–50 soniya; bu Render'ning o'z vaqti). Disk vaqtinchalik — uyg'onganda baza va yuklangan fayllar boshlang'ich demo holatiga qaytadi. Fon ishchisi (`ishchi`) bepul tarifda yo'q: muddat nazorati (2 soatda bir) va ustuvorlik ballari (soatda bir) yettilik paneli ochilganda bajariladi. Telegram o'chiq.
+
+**Tezlik uchun qilingan sozlamalar:**
+- demo baza qurish bosqichida tayyorlanadi (uyg'onish ~25 soniyaga qisqardi);
+- demo rejimida parol xeshi yengillashtirilgan (PBKDF2 100 000 takror; standart 1 000 000 da kuchsiz protsessorda bitta parol ~3 soniya, xodim kirishi ~6 soniya edi). Haqiqiy tizimda (`DEMO_REJIM=0`) Django standarti;
+- statik fayllar nomiga xesh qo'shiladi (`mahalla.c01ca394.css`) va brauzer ularni bir yil keshda saqlaydi — sahifa almashganda CSS/JS qayta yuklanmaydi; Render javoblarni o'zi siqadi (gzip/brotli);
+- yettilik paneli, statistika, aholi va KPI sahifalarida o'nlab alohida SQL so'rovlar bir nechtaga birlashtirildi (panel 34 → 21, statistika 57 → 15, aholi 50 → 26, KPI 43 → 10 so'rov);
+- gunicorn: 1 jarayon, 4 oqim (bepul tarifga mos).
+
+**Uxlab qolmasligi uchun (ixtiyoriy):** bepul monitoring xizmati (masalan UptimeRobot) saytni har 10 daqiqada ochib tursa, server uxlamaydi va har doim tez ochiladi. Bepul tarifning oyiga 750 soati bitta saytning to'xtovsiz ishlashiga yetadi. Lekin bunda demo ma'lumotlar o'z-o'zidan tiklanmaydi — ko'ruvchilar kiritgan narsalar qayta joylashguncha (**Manual Deploy**) qoladi.
 
 `demo_tayyorla` faqat `DEMO_REJIM=1` da ishlaydi — haqiqiy tizimda bu o'zgaruvchini yoqmang. Haqiqiy foydalanish uchun doimiy baza (PostgreSQL) va pullik tarif kerak.
 

@@ -50,6 +50,17 @@ if RENDER_HOST:
 # Demo rejimi (Render'dagi ko'rgazma): namunaviy hisoblar kirish sahifasida ko'rsatiladi, ularning paroli va
 # ikkinchi paroli o'zgartirilmaydi; baza har ishga tushganda namunaviy ma'lumotlar bilan qaytadan to'ldiriladi
 DEMO_REJIM = os.environ.get("DEMO_REJIM", "0") == "1" and not TESTDA
+if DEMO_REJIM:
+    # Bepul serverning protsessori juda kuchsiz: PBKDF2'ning standart 1 000 000 takrori bitta parolga ~3 soniya
+    # ketadi (xodim kirishda ikki parol — ~6 soniya). Demo (o'ylab topilgan ma'lumotlar) uchun 100 000 takror.
+    # Haqiqiy tizimda (DEMO_REJIM=0) Django standarti ishlaydi.
+    PASSWORD_HASHERS = [
+        "accounts.demo.DemoPBKDF2",
+        "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+        "django.contrib.auth.hashers.Argon2PasswordHasher",
+        "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+        "django.contrib.auth.hashers.ScryptPasswordHasher",
+    ]
 
 INSTALLED_APPS = [
     "axes",
@@ -161,7 +172,10 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+    # Serverda: fayl nomiga xesh qo'shiladi (mahalla.4f2a1c.css) va brauzer uni bir yil keshda saqlaydi — sahifa har
+    # ochilganda CSS/JS qayta so'ralmaydi. Kompyuterda (DEBUG=1) va testlarda oddiy nomlar (collectstatic shart emas).
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage" if not DEBUG and not TESTDA
+                    else "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 
 MEDIA_URL = "media/"

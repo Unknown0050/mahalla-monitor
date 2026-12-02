@@ -58,9 +58,11 @@ def xodim_panel(request):
     u = request.user
     m = murojaat_scope(u, Murojaat.objects.all())
     rejali.kafolat("muddat_nazorati")  # odatda ishchi bajaradi; 2 soatdan beri bajarilmagan bo'lsa — shu yerda
-    ochiq = m.exclude(holat__in=["hal", "rad"])
-    services.ballarni_yangila(ochiq)
+    rejali.kafolat("ustuvorlik", soat=1)  # ballar soatiga bir marta (har sahifa ochilganda emas)
+    yop = Q(holat__in=["hal", "rad"])
+    ochiq = m.exclude(yop)
     hafta = timezone.now() - timedelta(days=7)
+    bugun = timezone.localdate()
     rol = yt.ROLLAR.get(u.lavozim)
     mening = ochiq.filter(Q(masul=u) | Q(yonaltirilgan=u.lavozim, masul__isnull=True)) if u.lavozim else ochiq.none()
     rol_masalalar = []
@@ -74,30 +76,47 @@ def xodim_panel(request):
     for k in kat:
         k["pct"] = round(k["n"] / mx * 100)
     aholi = mahalla_scope(u, User.objects.filter(rol=User.Rol.FUQARO))
+    # bitta so'rovda barcha sanoqlar (har biri alohida COUNT bo'lsa, kuchsiz serverda sahifa sezilarli sekinlashadi)
+    asos = Q(asosiy__isnull=True)
+    s = m.aggregate(
+        jami=Count("id"), ochiq=Count("id", filter=~yop),
+        shoshilinch=Count("id", filter=~yop & Q(ustuvorlik=4)),
+        hafta=Count("id", filter=Q(yaratilgan__gte=hafta)),
+        favqulodda=Count("id", filter=~yop & asos & Q(ustuvorlik_daraja="favqulodda")),
+        birgalikda=Count("id", filter=~yop & Q(birgalikda=True)),
+        muddati_otgan=Count("id", filter=~yop & asos & Q(nazorat_muddati__lt=bugun)),
+        hokimlik_nazorat=Count("id", filter=~yop & asos & Q(eskalatsiya=2)),
+        qayta_ochilgan=Count("id", filter=~yop & Q(qayta_ochilgan__gt=0)),
+        baho_kutmoqda=Count("id", filter=Q(holat="hal", fuqaro_baho="")),
+        yuqori=Count("id", filter=~yop & ~Q(yuqori_organ="")),
+    )
+    menga = mening.count()
+    dt = mahalla_scope(u, DaftarTavsiya.objects.filter(holat="kutilmoqda"), "fuqaro__mahalla").aggregate(
+        jami=Count("id"), otgan=Count("id", filter=Q(muddat__lt=bugun)))
     ctx = {
-        "jami": m.count(),
-        "ochiq": ochiq.count(),
-        "shoshilinch": ochiq.filter(ustuvorlik=4).count(),
-        "hafta": m.filter(yaratilgan__gte=hafta).count(),
+        "jami": s["jami"],
+        "ochiq": s["ochiq"],
+        "shoshilinch": s["shoshilinch"],
+        "hafta": s["hafta"],
         "ortacha_kun": round(avg.total_seconds() / 86400, 1) if avg else None,
         "holatlar": _counts(m, "holat", Murojaat.Holat.choices),
         "kategoriyalar": kat,
-        "navbat": (mening if mening.exists() else ochiq).filter(asosiy__isnull=True).select_related("muallif", "mahalla")
+        "navbat": (mening if menga else ochiq).filter(asosiy__isnull=True).select_related("muallif", "mahalla")
                    .annotate(dub_soni=Count("dublikatlar")).order_by("-ustuvorlik_bali", "yaratilgan")[:8],
-        "favqulodda": ochiq.filter(asosiy__isnull=True, ustuvorlik_daraja="favqulodda").count(),
+        "favqulodda": s["favqulodda"],
         "dublikat_guruh": len(services.guruhlar(services.nomzodlar_qs_scope(u))),
-        "navbat_mening": mening.exists(),
-        "menga": mening.count(),
+        "navbat_mening": bool(menga),
+        "menga": menga,
         "rol": rol, "rol_masalalar": rol_masalalar,
-        "birgalikda": ochiq.filter(birgalikda=True).count(),
-        "muddati_otgan": ochiq.filter(asosiy__isnull=True, nazorat_muddati__lt=timezone.localdate()).count(),
-        "hokimlik_nazorat": ochiq.filter(asosiy__isnull=True, eskalatsiya=2).count(),
-        "qayta_ochilgan": ochiq.filter(qayta_ochilgan__gt=0).count(),
-        "baho_kutmoqda": m.filter(holat="hal", fuqaro_baho="").count(),
-        "daftar_otgan": mahalla_scope(u, DaftarTavsiya.objects.filter(holat="kutilmoqda", muddat__lt=timezone.localdate()), "fuqaro__mahalla").count(),
-        "yuqori": m.exclude(yuqori_organ="").exclude(holat__in=["hal", "rad"]).count(),
+        "birgalikda": s["birgalikda"],
+        "muddati_otgan": s["muddati_otgan"],
+        "hokimlik_nazorat": s["hokimlik_nazorat"],
+        "qayta_ochilgan": s["qayta_ochilgan"],
+        "baho_kutmoqda": s["baho_kutmoqda"],
+        "daftar_otgan": dt["otgan"],
+        "yuqori": s["yuqori"],
         "azolar": _azolar_yuklama(u, ochiq),
-        "tasdiq_kutmoqda": mahalla_scope(u, DaftarTavsiya.objects.filter(holat="kutilmoqda"), "fuqaro__mahalla").count(),
+        "tasdiq_kutmoqda": dt["jami"],
         "temir_daftar": aholi.filter(temir_daftar=True, daftar_tasdiqlangan=True).count(),
         "arizalar_yangi": mahalla_scope(u, KreditAriza.objects.filter(holat__in=["yuborildi", "mahallada"]), "fuqaro__mahalla").count(),
     }
@@ -240,14 +259,18 @@ def statistika(request):
     u = request.user
     m = murojaat_scope(u, Murojaat.objects.all())
     now = timezone.now()
+    # 12 hafta: 24 ta alohida COUNT o'rniga ikki so'rov, haftalarga Python'da ajratiladi
+    boshi = now - timedelta(days=84)
+    keldi_v = list(m.filter(yaratilgan__gte=boshi, yaratilgan__lt=now).values_list("yaratilgan", flat=True))
+    hal_v = list(m.filter(hal_qilingan__gte=boshi, hal_qilingan__lt=now).values_list("hal_qilingan", flat=True))
     haftalar = []
     for i in range(11, -1, -1):
         bosh = now - timedelta(days=7 * (i + 1))
         oxir = now - timedelta(days=7 * i)
         haftalar.append({
             "label": bosh.strftime("%d.%m"),
-            "keldi": m.filter(yaratilgan__gte=bosh, yaratilgan__lt=oxir).count(),
-            "hal": m.filter(hal_qilingan__gte=bosh, hal_qilingan__lt=oxir).count(),
+            "keldi": sum(1 for t in keldi_v if bosh <= t < oxir),
+            "hal": sum(1 for t in hal_v if bosh <= t < oxir),
         })
     top = max([max(h["keldi"], h["hal"]) for h in haftalar] + [4])
     top = (top + 3) // 4 * 4
@@ -282,23 +305,29 @@ def statistika(request):
     ).order_by("-ochiq")
 
     holat = _counts(m, "holat", Murojaat.Holat.choices)
-    ochiq_n = m.exclude(holat__in=["hal", "rad"]).count()
-    jami_n = m.count()
-    hal_n = m.filter(holat="hal").count()
     davr = now - timedelta(days=28)
     oldin = now - timedelta(days=56)
-    keldi_4 = m.filter(yaratilgan__gte=davr).count()
-    keldi_oldin = m.filter(yaratilgan__gte=oldin, yaratilgan__lt=davr).count()
-    yonalish = {"infra": m.filter(kategoriya__in=Murojaat.INFRA).count()}
-    yonalish["ijtimoiy"] = jami_n - yonalish["infra"]
+    yop = Q(holat__in=["hal", "rad"])
+    s = m.aggregate(
+        jami=Count("id"), ochiq=Count("id", filter=~yop), hal=Count("id", filter=Q(holat="hal")),
+        keldi_4=Count("id", filter=Q(yaratilgan__gte=davr)),
+        keldi_oldin=Count("id", filter=Q(yaratilgan__gte=oldin, yaratilgan__lt=davr)),
+        infra=Count("id", filter=Q(kategoriya__in=Murojaat.INFRA)),
+        birgalikda=Count("id", filter=Q(birgalikda=True)), yuqori=Count("id", filter=~Q(yuqori_organ="")),
+    )
+    ochiq_n, jami_n, hal_n = s["ochiq"], s["jami"], s["hal"]
+    keldi_4, keldi_oldin = s["keldi_4"], s["keldi_oldin"]
+    yonalish = {"infra": s["infra"], "ijtimoiy": jami_n - s["infra"]}
+    azo_raw = {r["yonaltirilgan"]: r for r in m.values("yonaltirilgan").annotate(
+        ochiq=Count("id", filter=~yop), hal=Count("id", filter=Q(holat="hal")))}
     chart = {
         "hafta": {"labels": [h["label"] for h in haftalar], "keldi": [h["keldi"] for h in haftalar], "hal": [h["hal"] for h in haftalar]},
         "holat": {"labels": [x["nomi"] for x in holat], "keys": [x["key"] for x in holat], "data": [x["n"] for x in holat]},
         "kat": {"labels": [k["nomi"] for k in kat], "ochiq": [k["ochiq"] for k in kat], "hal": [k["hal"] for k in kat], "kun": [k["kun"] or 0 for k in kat]},
         "yonalish": yonalish,
         "azo": {"labels": [yt.ROLLAR[r]["nomi"] for r in yt.ROL_TARTIB],
-                "ochiq": [m.filter(yonaltirilgan=r).exclude(holat__in=["hal", "rad"]).count() for r in yt.ROL_TARTIB],
-                "hal": [m.filter(yonaltirilgan=r, holat="hal").count() for r in yt.ROL_TARTIB]},
+                "ochiq": [azo_raw.get(r, {}).get("ochiq", 0) for r in yt.ROL_TARTIB],
+                "hal": [azo_raw.get(r, {}).get("hal", 0) for r in yt.ROL_TARTIB]},
         "reyting": {"labels": [r.nomi for r in reyting], "ochiq": [r.ochiq for r in reyting], "shosh": [r.shosh for r in reyting]},
     }
     hal30 = m.filter(holat="hal", hal_qilingan__gte=now - timedelta(days=30))
@@ -306,7 +335,7 @@ def statistika(request):
     ctx = {
         "chart": chart, "jami_n": jami_n, "ochiq_n": ochiq_n, "hal_pct": round(hal_n / jami_n * 100) if jami_n else 0,
         "keldi_4": keldi_4, "farq": keldi_4 - keldi_oldin,
-        "birgalikda_n": m.filter(birgalikda=True).count(), "yuqori_n": m.exclude(yuqori_organ="").count(),
+        "birgalikda_n": s["birgalikda"], "yuqori_n": s["yuqori"],
         "ortacha_kun": round(avg.total_seconds() / 86400, 1) if avg else None,
         "w": w, "h": h, "grid": grid, "xl": xl, "pl": pl, "wr": w - 12, "lx": pl - 6, "ly": h - 6,
         "keldi_pts": pts("keldi"), "hal_pts": pts("hal"),
@@ -389,18 +418,30 @@ def aholi(request):
     ijt_n = ijtimoiy.count()
     pct = lambda a, b: round(a / b * 100) if b else 0
 
+    # to'rt toifa × 5 ko'rsatkich — bitta so'rovda (Exists bilan), kutilayotgan tavsiyalar — yana bittada
+    from django.db.models import Exists, OuterRef
+    belgili = qs.annotate(
+        _m=Exists(Murojaat.objects.filter(muallif=OuterRef("pk"))),
+        _a=Exists(KreditAriza.objects.filter(fuqaro=OuterRef("pk"))),
+        _k=Exists(KreditAriza.objects.filter(fuqaro=OuterRef("pk"), holat="berildi")),
+    )
+    agg = {}
+    for f, _ in TOIFALAR:
+        t = Q(**{f: True})
+        agg.update({f"{f}__n": Count("id", filter=t), f"{f}__oila": Sum("oila_azolari", filter=t),
+                    f"{f}__m": Count("id", filter=t & Q(_m=True)), f"{f}__a": Count("id", filter=t & Q(_a=True)),
+                    f"{f}__k": Count("id", filter=t & Q(_k=True))})
+    agg = belgili.aggregate(**agg)
+    kut_t = dict(DaftarTavsiya.objects.filter(fuqaro__in=qs, holat="kutilmoqda").values_list("daftar").annotate(n=Count("id")))
     toifalar = []
     for f, nomi in TOIFALAR:
-        t = qs.filter(**{f: True})
-        n = t.count()
-        tasdiq = DaftarTavsiya.objects.filter(fuqaro__in=qs, daftar=f, holat="kutilmoqda").count()
+        n = agg[f"{f}__n"]
+        tasdiq = kut_t.get(f, 0)
         toifalar.append({
             "key": f, "nomi": nomi, "jami": n, "ulush": round(n / jami * 100, 1) if jami else 0,
             "tasdiq": tasdiq, "tasdiq_pct": pct(tasdiq, n),
-            "oila": t.aggregate(s=Sum("oila_azolari"))["s"] or 0,
-            "murojaat": t.filter(murojaatlar__isnull=False).distinct().count(),
-            "ariza": t.filter(kredit_arizalari__isnull=False).distinct().count(),
-            "kredit": t.filter(kredit_arizalari__holat="berildi").distinct().count(),
+            "oila": agg[f"{f}__oila"] or 0,
+            "murojaat": agg[f"{f}__m"], "ariza": agg[f"{f}__a"], "kredit": agg[f"{f}__k"],
         })
 
     # Yosh-jins piramidasi
@@ -459,8 +500,8 @@ def aholi(request):
     boshqa_m = Murojaat.objects.filter(muallif__in=qs.exclude(TOIFA_Q))
     boshqa_hal_pct = pct(boshqa_m.filter(holat="hal").count(), boshqa_m.count())
 
-    murojaat_qilgan = qs.filter(murojaatlar__isnull=False).distinct().count()
-    jins_e, jins_a = qs.filter(jins="e").count(), qs.filter(jins="a").count()
+    jj = belgili.aggregate(mq=Count("id", filter=Q(_m=True)), e=Count("id", filter=Q(jins="e")), a=Count("id", filter=Q(jins="a")))
+    murojaat_qilgan, jins_e, jins_a = jj["mq"], jj["e"], jj["a"]
 
     mahallalar = None
     if u.is_admin and not mah_tanlov:
@@ -575,15 +616,21 @@ def kpi(request):
     baholar = {b.xodim_id: b for b in KpiBaho.objects.filter(oy=oy, xodim__in=azolar)}
     tartib = {r: i for i, r in enumerate(yt.ROL_TARTIB)}
     rows = []
-    davr = Murojaat.objects.filter(yaratilgan__date__gte=oy, yaratilgan__date__lt=keyingi)
+    azolar = list(azolar)
+    # a'zo boshiga 6 ta so'rov o'rniga: oy murojaatlari va ko'rilgan arizalar bitta-bitta so'rovda
+    davr_m = {}
+    for m in (Murojaat.objects.filter(yaratilgan__date__gte=oy, yaratilgan__date__lt=keyingi, masul__in=azolar)
+              .only("masul_id", "holat", "yaratilgan", "hal_qilingan", "nazorat_muddati")):
+        davr_m.setdefault(m.masul_id, []).append(m)
+    kredit_n = dict(KreditAriza.objects.filter(korib_chiqdi__in=azolar, yangilangan__date__gte=oy, yangilangan__date__lt=keyingi)
+                    .values_list("korib_chiqdi").annotate(n=Count("id")))
     for x in sorted(azolar, key=lambda a: tartib.get(a.lavozim, 99)):
-        q = davr.filter(masul=x)
-        jami = q.count()
-        hal_q = q.filter(holat="hal", hal_qilingan__isnull=False)
-        hal = hal_q.count()
-        avg = hal_q.aggregate(d=Avg(F("hal_qilingan") - F("yaratilgan")))["d"]
-        ort = round(avg.total_seconds() / 86400, 1) if avg else None
-        otgan = sum(1 for m in q.only("holat", "yaratilgan", "hal_qilingan", "nazorat_muddati") if m.muddatida_emas)
+        q = davr_m.get(x.pk, [])
+        jami = len(q)
+        hal_q = [m for m in q if m.holat == "hal" and m.hal_qilingan]
+        hal = len(hal_q)
+        ort = round(sum((m.hal_qilingan - m.yaratilgan).total_seconds() for m in hal_q) / hal / 86400, 1) if hal else None
+        otgan = sum(1 for m in q if m.muddatida_emas)
         tizim = yt.kpi_tizim_ball(jami, hal, ort, otgan)
         b = baholar.get(x.id)
         rais_ball = b.ball if b else None
@@ -591,7 +638,7 @@ def kpi(request):
         rows.append({
             "x": x, "rol": yt.ROLLAR.get(x.lavozim, {}).get("nomi", ""), "jami": jami, "hal": hal,
             "hal_pct": round(hal / jami * 100) if jami else None, "ort": ort, "otgan": otgan,
-            "kredit": x.korilgan_arizalar.filter(yangilangan__date__gte=oy, yangilangan__date__lt=keyingi).count(),
+            "kredit": kredit_n.get(x.pk, 0),
             "tizim": tizim, "baho": b, "rais_ball": rais_ball, "jami_ball": jami_ball,
             "baholanadi": x.lavozim != "rais",
         })

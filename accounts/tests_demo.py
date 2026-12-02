@@ -80,6 +80,16 @@ class DemoRejimTest(TestCase):
 
 
 class DemoTayyorlaTest(TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.fayl = Path(self.tmp.name) / "demo_sana.txt"
+        o = override_settings(DEMO_SANA_FAYLI=self.fayl)
+        o.enable()
+        self.addCleanup(o.disable)
+
     def test_oddiy_rejimda_ishlamaydi(self):
         with self.assertRaises(CommandError):
             call_command("demo_tayyorla")
@@ -93,6 +103,54 @@ class DemoTayyorlaTest(TestCase):
         self.assertEqual(User.objects.get(username="fuqaro").ikkinchi_parol, "")
         self.assertGreater(User.objects.filter(rol="fuqaro").count(), 100)
         self.assertFalse(ib.sozlash_kerak(rais))
+        self.assertTrue(self.fayl.exists())
         # qayta chaqirilsa ham buzilmaydi
         call_command("demo_tayyorla", verbosity=0)
         self.assertEqual(User.objects.filter(username="bodomzor_rais").count(), 1)
+
+    @override_settings(DEMO_REJIM=True)
+    def test_tez_vaqtlarni_suradi(self):
+        """Server uyg'onganda: baza qaytadan qurilmaydi, vaqtlar qurilgandan beri o'tgan vaqtga suriladi."""
+        from datetime import datetime, timedelta
+
+        from django.utils import timezone
+
+        from core.models import KpiBaho
+        from murojaat.models import Murojaat
+
+        call_command("demo_tayyorla", verbosity=0)
+        otdi = timedelta(days=40, hours=7)
+        qurilgan = datetime.fromisoformat(self.fayl.read_text()) - otdi
+        self.fayl.write_text(qurilgan.isoformat())
+        m = Murojaat.objects.exclude(nazorat_muddati=None).order_by("pk").first()
+        oy_oldin = sorted(KpiBaho.objects.values_list("oy", flat=True).distinct())
+        n_oldin = User.objects.count()
+        call_command("demo_tayyorla", tez=True, verbosity=0)
+        m2 = Murojaat.objects.get(pk=m.pk)
+        self.assertAlmostEqual((m2.yaratilgan - m.yaratilgan).total_seconds(), otdi.total_seconds(), delta=5)
+        kun = (timezone.localdate() - timezone.localdate(qurilgan)).days
+        self.assertEqual(m2.nazorat_muddati - m.nazorat_muddati, timedelta(days=kun))
+        oy_keyin = sorted(KpiBaho.objects.values_list("oy", flat=True).distinct())
+        self.assertTrue(all(o.day == 1 for o in oy_keyin))
+        self.assertGreater(oy_keyin[0], oy_oldin[0])
+        self.assertEqual(User.objects.count(), n_oldin)          # qaytadan qurilmagan
+        # yana bir marta — hozirgina surilgan, hech narsa o'zgarmaydi
+        call_command("demo_tayyorla", tez=True, verbosity=0)
+        self.assertEqual(Murojaat.objects.get(pk=m.pk).yaratilgan, m2.yaratilgan)
+
+    @override_settings(DEMO_REJIM=True)
+    def test_tez_baza_yoq_bolsa_quradi(self):
+        call_command("demo_tayyorla", tez=True, verbosity=0)
+        self.assertTrue(User.objects.filter(username="bodomzor_rais").exists())
+
+
+class DemoXeshTest(TestCase):
+    def test_yengil_xesh_va_standart_xesh_tekshiriladi(self):
+        from django.contrib.auth.hashers import PBKDF2PasswordHasher
+        h = demo.DemoPBKDF2()
+        x = h.encode("Mahalla2026!", h.salt())
+        self.assertIn("$100000$", x)
+        self.assertTrue(h.verify("Mahalla2026!", x))
+        self.assertFalse(h.must_update(x))
+        std = PBKDF2PasswordHasher().encode("Mahalla2026!", "tuz1234567890abc")
+        self.assertTrue(h.verify("Mahalla2026!", std))   # avval standart bilan saqlangan parollar ham ishlaydi

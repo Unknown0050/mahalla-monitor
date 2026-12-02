@@ -7,6 +7,7 @@ login bo'yicha bloklanmaydi (faqat login+IP). O'zi ro'yxatdan o'tgan hisoblarda 
 import re
 
 from django.conf import settings
+from django.contrib.auth.hashers import PBKDF2PasswordHasher
 
 PAROL = "Mahalla2026!"          # namuna buyrug'idagi parol
 IKKINCHI_PAROL = "Demo-2026"    # demo xodim va ma'mur hisoblarining ikkinchi paroli
@@ -26,6 +27,11 @@ HISOBLAR_XODIM = [
     ("bodomzor_profil", "Profilaktika inspektori"),
     ("admin", "Tizim ma'muri (/admin/)"),
 ]
+
+
+class DemoPBKDF2(PBKDF2PasswordHasher):
+    """Demo rejimi uchun yengilroq PBKDF2 (algoritm nomi o'sha — standart xeshlar ham tekshiriladi)."""
+    iterations = 100_000
 
 
 def yoqilgan():

@@ -1,6 +1,6 @@
 # Render Blueprint: Dashboard → New → Blueprint → shu repozitoriyni tanlang.
-# Bepul tarif: 15 daqiqa so'rov bo'lmasa server uxlaydi (birinchi ochilish ~1 daqiqa), uyg'onganda demo baza
-# qaytadan yuklanadi. Python versiyasi .python-version faylida (3.11).
+# Bepul tarif: 15 daqiqa so'rov bo'lmasa server uxlaydi; uyg'onganda demo baza boshlang'ich holatiga qaytadi
+# (baza qurish bosqichida tayyorlanadi, ishga tushishda faqat sanalar suriladi). Python versiyasi .python-version faylida (3.11).
 services:
   - type: web
     name: mahalla-monitor
@@ -24,4 +24,4 @@ services:
       - key: IKKI_BOSQICH_XODIM
         value: "1"
       - key: WEB_CONCURRENCY
-        value: "2"
+        value: "1"

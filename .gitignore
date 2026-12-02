@@ -10,3 +10,4 @@ zaxira/
 .coverage
 htmlcov/
 *.sqlite3-journal
+demo_sana.txt
